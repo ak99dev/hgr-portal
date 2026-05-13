@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "gas:login": "clasp login",
+    "gas:status": "clasp status",
+    "gas:push": "clasp push -f"
+  },
+  "devDependencies": {}
+}

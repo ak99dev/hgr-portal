@@ -1,0 +1,7 @@
+.clasp.json
+node_modules/
+remote-check/
+property-dashboard-gas-starter/
+property-dashboard-gas-starter.zip
+.DS_Store
+Thumbs.db

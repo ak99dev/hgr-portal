@@ -1,0 +1,4435 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <title>HGR Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      :root {
+        --bg: #f3f6fa;
+        --panel: #ffffff;
+        --ink: #142033;
+        --muted: #68748a;
+        --line: #dde5ef;
+        --primary: #1e6ee9;
+        --primary-soft: #eaf3ff;
+        --green: #14975b;
+        --green-dark: #0c7a45;
+        --green-soft: #e8f7ef;
+        --amber: #c77a16;
+        --amber-soft: #fff4df;
+        --red: #c93939;
+        --red-soft: #fff0f0;
+        --nav: #0f1f35;
+        --shadow: 0 14px 34px rgba(19, 33, 54, 0.08);
+      }
+
+      body.dark {
+        --bg: #162033;
+        --panel: #1d2a3f;
+        --ink: #edf4ff;
+        --muted: #b8c4d8;
+        --line: #3a4b64;
+        --primary-soft: #203754;
+        --green-soft: #1d4435;
+        --nav: #ffffff;
+        --shadow: 0 14px 34px rgba(0, 0, 0, 0.20);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, Arial, sans-serif;
+        font-size: 14px;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        min-height: 100vh;
+        transition: grid-template-columns .22s ease;
+      }
+
+      body.sidebar-mini .app {
+        grid-template-columns: 88px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        background: #ffffff;
+        border-right: 1px solid var(--line);
+        padding: 18px 12px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow: auto;
+      }
+
+      body.dark .sidebar,
+      body.dark .panel,
+      body.dark .metric,
+      body.dark .insight,
+      body.dark .modal {
+        background: var(--panel);
+      }
+
+      .brand {
+        align-items: center;
+        color: var(--nav);
+        display: flex;
+        font-size: 17px;
+        font-weight: 780;
+        gap: 9px;
+        line-height: 1;
+        margin: 4px 10px 26px;
+        white-space: nowrap;
+      }
+
+      .brand span {
+        transition: opacity .18s ease, width .2s ease;
+      }
+
+      .sidebar-toggle {
+        align-items: center;
+        background: var(--green-soft);
+        border: 1px solid rgba(20, 151, 91, .18);
+        border-radius: 999px;
+        color: var(--green-dark);
+        cursor: pointer;
+        display: inline-flex;
+        flex: 0 0 32px;
+        height: 32px;
+        justify-content: center;
+        margin-left: auto;
+        width: 32px;
+      }
+
+      .sidebar-toggle svg {
+        height: 17px;
+        transition: transform .2s ease;
+        width: 17px;
+      }
+
+      body.sidebar-mini .brand {
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+        margin-left: 0;
+        margin-right: 0;
+        margin-bottom: 18px;
+      }
+
+      body.sidebar-mini .brand > span {
+        display: none;
+        opacity: 0;
+        pointer-events: none;
+        width: 0;
+      }
+
+      body.sidebar-mini .sidebar {
+        overflow: hidden;
+      }
+
+      body.sidebar-mini .sidebar-toggle {
+        margin-left: 0;
+      }
+
+      body.sidebar-mini .sidebar-toggle svg {
+        transform: rotate(180deg);
+      }
+
+      .brand-logo {
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        flex: 0 0 44px;
+        height: 48px;
+        object-fit: contain;
+        object-position: center;
+        padding: 0;
+        width: 44px;
+      }
+
+      body.sidebar-mini .brand-logo {
+        flex-basis: 54px;
+        height: 54px;
+        width: 54px;
+      }
+
+      body.splashing {
+        overflow: hidden;
+      }
+
+      .splash-screen {
+        align-items: center;
+        background:
+          radial-gradient(circle at 50% 24%, rgba(33, 182, 105, 0.16), transparent 34%),
+          linear-gradient(135deg, #f8fbf8 0%, #edf8f1 46%, #ffffff 100%);
+        display: grid;
+        inset: 0;
+        justify-items: center;
+        min-height: 100vh;
+        opacity: 1;
+        padding: 28px;
+        pointer-events: auto;
+        position: fixed;
+        transition: opacity .55s ease, visibility .55s ease;
+        visibility: visible;
+        z-index: 9999;
+      }
+
+      .splash-screen::before,
+      .splash-screen::after {
+        content: "";
+        inset: auto 0 0;
+        pointer-events: none;
+        position: absolute;
+      }
+
+      .splash-screen::before {
+        height: 36vh;
+        opacity: .11;
+        background:
+          linear-gradient(rgba(12, 122, 69, .62), rgba(12, 122, 69, .62)) 9% 100% / 46px 185px no-repeat,
+          linear-gradient(rgba(20, 151, 91, .54), rgba(20, 151, 91, .54)) 13% 100% / 68px 245px no-repeat,
+          linear-gradient(rgba(30, 110, 233, .40), rgba(30, 110, 233, .40)) 18% 100% / 52px 155px no-repeat,
+          repeating-linear-gradient(0deg, rgba(255,255,255,.62) 0 6px, transparent 6px 18px) 13% 83% / 68px 180px no-repeat,
+          repeating-linear-gradient(0deg, rgba(255,255,255,.52) 0 5px, transparent 5px 16px) 9% 87% / 46px 120px no-repeat,
+          linear-gradient(rgba(12, 122, 69, .56), rgba(12, 122, 69, .56)) 79% 100% / 70px 230px no-repeat,
+          linear-gradient(rgba(30, 110, 233, .36), rgba(30, 110, 233, .36)) 84% 100% / 52px 165px no-repeat,
+          linear-gradient(rgba(20, 151, 91, .50), rgba(20, 151, 91, .50)) 88% 100% / 44px 198px no-repeat,
+          repeating-linear-gradient(0deg, rgba(255,255,255,.60) 0 6px, transparent 6px 18px) 79% 83% / 70px 168px no-repeat,
+          repeating-linear-gradient(0deg, rgba(255,255,255,.48) 0 5px, transparent 5px 16px) 88% 86% / 44px 132px no-repeat,
+          linear-gradient(rgba(15, 31, 53, .18), rgba(15, 31, 53, .18)) 50% 99% / 82% 2px no-repeat;
+      }
+
+      .splash-screen::after {
+        height: 32vh;
+        opacity: .10;
+        background:
+          linear-gradient(135deg, transparent 32px, rgba(12, 122, 69, .72) 33px 48px, transparent 49px) 28% 76% / 112px 78px no-repeat,
+          linear-gradient(225deg, transparent 32px, rgba(12, 122, 69, .72) 33px 48px, transparent 49px) 28% 76% / 112px 78px no-repeat,
+          linear-gradient(rgba(12, 122, 69, .38), rgba(12, 122, 69, .38)) 28% 95% / 82px 34px no-repeat,
+          linear-gradient(135deg, transparent 32px, rgba(12, 122, 69, .70) 33px 48px, transparent 49px) 69% 78% / 112px 78px no-repeat,
+          linear-gradient(225deg, transparent 32px, rgba(12, 122, 69, .70) 33px 48px, transparent 49px) 69% 78% / 112px 78px no-repeat,
+          linear-gradient(rgba(12, 122, 69, .36), rgba(12, 122, 69, .36)) 69% 96% / 82px 34px no-repeat,
+          repeating-linear-gradient(90deg, rgba(20, 151, 91, .42) 0 10px, transparent 10px 22px) 50% 100% / 760px 2px no-repeat,
+          linear-gradient(rgba(15, 31, 53, .34), rgba(15, 31, 53, .34)) 50% 98% / 760px 2px no-repeat;
+      }
+
+      body.dark .splash-screen {
+        background:
+          radial-gradient(circle at 50% 24%, rgba(39, 182, 106, 0.18), transparent 35%),
+          linear-gradient(135deg, #0f172a 0%, #12251d 54%, #0f172a 100%);
+      }
+
+      body.dark .splash-screen::before {
+        opacity: .22;
+      }
+
+      body.dark .splash-screen::after {
+        opacity: .16;
+      }
+
+      .splash-screen.hide {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      .splash-card {
+        align-items: center;
+        display: grid;
+        gap: 18px;
+        justify-items: center;
+        text-align: center;
+        transform: translateY(0);
+        animation: splashFloat 2.8s ease-in-out infinite;
+      }
+
+      .splash-logo {
+        height: 112px;
+        object-fit: contain;
+        width: 112px;
+      }
+
+      .splash-title {
+        color: var(--nav);
+        font-size: 34px;
+        font-weight: 950;
+        letter-spacing: .01em;
+        margin-top: 2px;
+      }
+
+      .splash-title span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(14px);
+        animation: splashText .75s ease forwards;
+      }
+
+      .splash-title span:nth-child(2) {
+        animation-delay: .14s;
+      }
+
+      .splash-subtitle {
+        color: var(--muted);
+        font-weight: 750;
+        margin-top: -8px;
+      }
+
+      .splash-loader {
+        background: rgba(20, 151, 91, 0.14);
+        border-radius: 999px;
+        height: 8px;
+        margin-top: 6px;
+        overflow: hidden;
+        width: min(300px, 68vw);
+      }
+
+      .splash-loader span {
+        background: linear-gradient(90deg, #0f8b4f, #27b66a, #1e6ee9);
+        border-radius: inherit;
+        display: block;
+        height: 100%;
+        transform-origin: left center;
+        animation: splashLoad 2.8s cubic-bezier(.2, .8, .2, 1) forwards;
+      }
+
+      @keyframes splashFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+
+      @keyframes splashText {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes splashLoad {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+      }
+
+      .nav-section {
+        margin-top: 12px;
+      }
+
+      .nav-section:first-of-type {
+        margin-top: 0;
+      }
+
+      .nav-home {
+        align-items: center;
+        border-radius: 12px;
+        display: flex;
+        gap: 10px;
+        margin: 8px 0 14px;
+        padding: 12px;
+      }
+
+      .nav-home-icon {
+        align-items: center;
+        background: rgba(20, 151, 91, .10);
+        border: 1px solid rgba(20, 151, 91, .16);
+        border-radius: 12px;
+        color: var(--green-dark);
+        display: inline-flex;
+        flex: 0 0 34px;
+        height: 34px;
+        justify-content: center;
+        width: 34px;
+      }
+
+      .nav-home-icon svg {
+        height: 19px;
+        width: 19px;
+      }
+
+      .nav-label {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        color: var(--muted);
+        cursor: pointer;
+        display: flex;
+        font: inherit;
+        font-size: 11px;
+        font-weight: 740;
+        justify-content: space-between;
+        letter-spacing: .04em;
+        margin: 0;
+        padding: 12px;
+        text-transform: uppercase;
+        width: 100%;
+      }
+
+      .nav-label-main {
+        align-items: center;
+        display: inline-flex;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .nav-icon {
+        align-items: center;
+        background: rgba(20, 151, 91, .10);
+        border: 1px solid rgba(20, 151, 91, .14);
+        border-radius: 10px;
+        color: var(--green-dark);
+        display: inline-flex;
+        height: 28px;
+        justify-content: center;
+        width: 28px;
+      }
+
+      .nav-icon svg {
+        height: 16px;
+        width: 16px;
+      }
+
+      .nav-label::after {
+        border-bottom: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+        content: "";
+        height: 7px;
+        transform: rotate(45deg);
+        transition: transform .2s ease;
+        width: 7px;
+      }
+
+      .nav-section.collapsed .nav-label::after {
+        transform: rotate(-45deg);
+      }
+
+      .nav-items {
+        display: grid;
+        gap: 2px;
+        overflow: hidden;
+        transition: grid-template-rows .22s ease, opacity .2s ease;
+        grid-template-rows: 1fr;
+        opacity: 1;
+      }
+
+      .nav-items-inner {
+        min-height: 0;
+      }
+
+      .nav-section.collapsed .nav-items {
+        grid-template-rows: 0fr;
+        opacity: .2;
+      }
+
+      body.sidebar-mini .nav-section {
+        margin-top: 10px;
+      }
+
+      body.sidebar-mini .nav-label {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(19, 33, 54, .08);
+        height: 52px;
+        justify-content: center;
+        margin: 0 auto;
+        padding: 0;
+        width: 52px;
+      }
+
+      .nav-section:has(.nav-btn.active) .nav-label {
+        color: var(--green-dark);
+      }
+
+      body.sidebar-mini .nav-section:has(.nav-btn.active) .nav-label {
+        background: linear-gradient(135deg, var(--green-soft), #ffffff);
+        border-color: rgba(20, 151, 91, .30);
+        box-shadow: 0 16px 34px rgba(20, 151, 91, .16);
+      }
+
+      body.dark.sidebar-mini .nav-label {
+        background: var(--panel);
+      }
+
+      body.sidebar-mini .nav-label::after,
+      body.sidebar-mini .nav-text,
+      body.sidebar-mini .nav-items {
+        display: none;
+      }
+
+      body.sidebar-mini .nav-icon {
+        background: linear-gradient(135deg, rgba(20, 151, 91, .16), rgba(30, 110, 233, .10));
+        border-color: rgba(20, 151, 91, .24);
+        border-radius: 14px;
+        height: 38px;
+        width: 38px;
+      }
+
+      body.sidebar-mini .nav-icon svg {
+        height: 20px;
+        width: 20px;
+      }
+
+      body.sidebar-mini .nav-home {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(19, 33, 54, .08);
+        height: 52px;
+        justify-content: center;
+        margin: 8px auto 12px;
+        padding: 0;
+        width: 52px;
+      }
+
+      body.sidebar-mini .nav-home.active {
+        background: linear-gradient(135deg, var(--green-soft), #ffffff);
+        border-color: rgba(20, 151, 91, .30);
+        box-shadow: 0 16px 34px rgba(20, 151, 91, .16);
+      }
+
+      body.sidebar-mini .nav-home-icon {
+        background: linear-gradient(135deg, rgba(20, 151, 91, .16), rgba(30, 110, 233, .10));
+        border-color: rgba(20, 151, 91, .24);
+        border-radius: 14px;
+        flex-basis: 38px;
+        height: 38px;
+        width: 38px;
+      }
+
+      body.sidebar-mini .nav-home-text {
+        display: none;
+      }
+
+      .nav-btn {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        border-radius: 9px;
+        color: #34415a;
+        cursor: pointer;
+        display: flex;
+        font: inherit;
+        gap: 10px;
+        font-weight: 650;
+        padding: 11px 12px;
+        text-align: left;
+        width: 100%;
+      }
+
+      .nav-btn:hover {
+        background: #f4f8fc;
+      }
+
+      .nav-btn.active {
+        background: linear-gradient(90deg, var(--green-soft), #ffffff);
+        color: var(--green-dark);
+        font-weight: 740;
+        box-shadow: inset 3px 0 0 var(--green);
+      }
+
+      body.dark .nav-btn {
+        color: #d8e2f0;
+      }
+
+      body.dark .nav-btn:hover {
+        background: #24334b;
+      }
+
+      body.dark .nav-btn.active {
+        background: linear-gradient(90deg, rgba(39, 182, 106, .18), rgba(39, 182, 106, .05));
+        color: #d7f9e6;
+      }
+
+      .main {
+        min-width: 0;
+      }
+
+      .topbar {
+        align-items: center;
+        background: linear-gradient(90deg, #0f8b4f, #27b66a);
+        color: #ffffff;
+        display: flex;
+        gap: 14px;
+        justify-content: space-between;
+        min-height: 70px;
+        padding: 12px 28px;
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        box-shadow: 0 10px 28px rgba(15, 139, 79, 0.22);
+      }
+
+      .topbar .muted {
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .search {
+        background: transparent;
+        border: 0;
+        color: var(--ink);
+        flex: 1;
+        min-height: 42px;
+        min-width: 0;
+        outline: 0;
+        padding: 0;
+      }
+
+      .topbar-left {
+        align-items: center;
+        display: flex;
+        gap: 14px;
+      }
+
+      .topbar-title {
+        font-size: 16px;
+        font-weight: 760;
+      }
+
+      .topbar-subtitle {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .topbar-actions {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+      }
+
+      .topbar-search {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 999px;
+        display: none;
+        gap: 8px;
+        min-width: 360px;
+        padding: 0 16px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 6px 18px rgba(15, 51, 34, 0.12);
+      }
+
+      .topbar-search.open {
+        display: flex;
+      }
+
+      .search-icon {
+        color: #667085;
+        flex: 0 0 auto;
+        font-size: 16px;
+        font-weight: 760;
+      }
+
+      .clock-pill {
+        align-items: center;
+        background: transparent;
+        border: 0;
+        display: inline-flex;
+        font-weight: 720;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 8px;
+        white-space: nowrap;
+      }
+
+      .icon-btn {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 999px;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        font-size: 16px;
+        font-weight: 760;
+        height: 42px;
+        justify-content: center;
+        position: relative;
+        width: 42px;
+      }
+
+      .icon-btn svg {
+        height: 18px;
+        width: 18px;
+      }
+
+      .notif-dot {
+        background: #ffcf54;
+        border: 2px solid #1ca45f;
+        border-radius: 999px;
+        height: 10px;
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        width: 10px;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+        background: rgba(9, 18, 32, 0.46);
+        backdrop-filter: blur(9px);
+        display: none;
+        inset: 0;
+        justify-content: center;
+        padding: 20px;
+        position: fixed;
+        z-index: 20;
+      }
+
+      .modal-backdrop.show {
+        display: flex;
+      }
+
+      .modal {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 24px 70px rgba(8, 20, 36, 0.25);
+        max-width: 430px;
+        overflow: hidden;
+        width: 100%;
+      }
+
+      .modal-head {
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 18px;
+      }
+
+      .modal-title {
+        font-size: 17px;
+        font-weight: 760;
+      }
+
+      .modal-close {
+        background: #edf2f7;
+        border: 0;
+        border-radius: 999px;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 22px;
+        font-weight: 720;
+        height: 36px;
+        line-height: 1;
+        width: 36px;
+      }
+
+      .modal-body {
+        display: grid;
+        gap: 12px;
+        padding: 18px;
+      }
+
+      .setting-row {
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        padding: 14px;
+      }
+
+      .toggle {
+        background: #e2e8f0;
+        border: 0;
+        border-radius: 999px;
+        cursor: pointer;
+        height: 30px;
+        padding: 3px;
+        width: 56px;
+      }
+
+      .toggle span {
+        background: #ffffff;
+        border-radius: 999px;
+        display: block;
+        height: 24px;
+        transition: transform .2s ease;
+        width: 24px;
+      }
+
+      body.dark .toggle {
+        background: var(--green);
+      }
+
+      body.dark .setting-row {
+        background: #24334b;
+      }
+
+      body.dark .toggle span {
+        transform: translateX(26px);
+      }
+
+      .setting-field {
+        display: grid;
+        gap: 10px;
+      }
+
+      .setting-field label {
+        color: var(--nav);
+        font-weight: 760;
+      }
+
+      .setting-field textarea {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink);
+        font: inherit;
+        min-height: 96px;
+        outline: 0;
+        padding: 12px;
+        resize: vertical;
+        width: 100%;
+      }
+
+      .setting-field textarea:focus {
+        border-color: rgba(20, 151, 91, .46);
+        box-shadow: 0 0 0 3px rgba(20, 151, 91, .10);
+      }
+
+      .setting-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .setting-action {
+        background: var(--green);
+        border: 0;
+        border-radius: 999px;
+        color: #ffffff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 760;
+        padding: 9px 13px;
+      }
+
+      .setting-action.secondary {
+        background: #edf2f7;
+        color: var(--nav);
+      }
+
+      body.dark .setting-field textarea {
+        background: #172238;
+        color: var(--ink);
+      }
+
+      body.dark .setting-action.secondary {
+        background: #314158;
+        color: var(--ink);
+      }
+
+      .content {
+        padding: 28px 30px 44px;
+      }
+
+      .page-title {
+        align-items: flex-start;
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+        font-weight: 780;
+        line-height: 1.18;
+        margin: 0 0 6px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .last-update-pill {
+        align-items: center;
+        color: var(--muted);
+        display: inline-flex;
+        font-size: 12px;
+        font-weight: 680;
+        gap: 7px;
+        justify-content: flex-end;
+        margin-top: 3px;
+        white-space: nowrap;
+      }
+
+      .last-update-dot {
+        background: var(--green);
+        border-radius: 999px;
+        height: 7px;
+        position: relative;
+        width: 7px;
+      }
+
+      .last-update-dot::after {
+        animation: livePulse 1.8s ease-out infinite;
+        border: 1px solid rgba(20, 151, 91, .42);
+        border-radius: inherit;
+        content: "";
+        inset: -5px;
+        position: absolute;
+      }
+
+      select,
+      button.action {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font: inherit;
+        min-height: 46px;
+        padding: 10px 14px;
+      }
+
+      body.dark select,
+      body.dark .search {
+        background: #101a2b;
+        color: var(--ink);
+      }
+
+      body.dark .topbar-search {
+        background: #24334b;
+      }
+
+      body.dark th {
+        background: #24334b;
+        color: #dce7f6;
+      }
+
+      body.dark tr:hover td {
+        background: #253650;
+      }
+
+      button.action {
+        background: linear-gradient(135deg, var(--primary), #3b8dff);
+        border: 0;
+        color: #fff;
+        cursor: pointer;
+        font-weight: 740;
+        padding-inline: 20px;
+        box-shadow: 0 10px 22px rgba(30, 110, 233, 0.24);
+      }
+
+      .welcome-strip {
+        align-items: center;
+        background:
+          linear-gradient(135deg, rgba(20, 151, 91, .12), rgba(30, 110, 233, .10)),
+          var(--panel);
+        border: 1px solid rgba(20, 151, 91, .18);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        overflow: hidden;
+        padding: 16px 18px;
+        position: relative;
+      }
+
+      .welcome-strip::after {
+        background:
+          linear-gradient(135deg, transparent 28px, rgba(20, 151, 91, .16) 29px 42px, transparent 43px),
+          linear-gradient(225deg, transparent 28px, rgba(20, 151, 91, .16) 29px 42px, transparent 43px);
+        background-size: 92px 62px;
+        content: "";
+        height: 70px;
+        opacity: .9;
+        position: absolute;
+        right: 18px;
+        top: 10px;
+        width: 150px;
+      }
+
+      .welcome-copy {
+        min-width: 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .welcome-eyebrow {
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 760;
+        letter-spacing: .04em;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+      }
+
+      .welcome-title {
+        font-size: 18px;
+        font-weight: 780;
+        line-height: 1.2;
+      }
+
+      .welcome-note {
+        color: var(--muted);
+        font-weight: 650;
+        margin-top: 5px;
+      }
+
+      .welcome-chip {
+        background: rgba(255, 255, 255, .72);
+        border: 1px solid rgba(255, 255, 255, .72);
+        border-radius: 999px;
+        color: var(--green-dark);
+        flex: 0 0 auto;
+        font-weight: 720;
+        padding: 9px 13px;
+        position: relative;
+        z-index: 1;
+      }
+
+      body.dark .welcome-strip {
+        background:
+          linear-gradient(135deg, rgba(20, 151, 91, .18), rgba(30, 110, 233, .12)),
+          var(--panel);
+      }
+
+      body.dark .welcome-chip {
+        background: rgba(15, 23, 42, .55);
+        border-color: rgba(255, 255, 255, .08);
+        color: #b8f4d3;
+      }
+
+      .dashboard-ticker {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 12px;
+        margin-bottom: 18px;
+        overflow: hidden;
+        padding: 12px 14px;
+      }
+
+      .ticker-label {
+        background: rgba(20, 151, 91, .12);
+        border-radius: 999px;
+        color: var(--green-dark);
+        flex: 0 0 auto;
+        font-size: 11px;
+        font-weight: 760;
+        padding: 7px 10px;
+        text-transform: uppercase;
+      }
+
+      .ticker-window {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .ticker-track {
+        color: var(--nav);
+        display: inline-flex;
+        font-weight: 650;
+        gap: 34px;
+        min-width: max-content;
+        white-space: nowrap;
+        animation: tickerMove 32s linear infinite;
+      }
+
+      .ticker-dot {
+        color: var(--green-dark);
+      }
+
+      @keyframes tickerMove {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+
+      body.dark .dashboard-ticker {
+        background: var(--panel);
+      }
+
+      .open-activity-card {
+        margin-bottom: 18px;
+      }
+
+      .open-activity-card .ticker-track {
+        animation-duration: 58s;
+      }
+
+      .shortcut-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        margin-bottom: 20px;
+      }
+
+      .shortcut-card {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        cursor: pointer;
+        display: flex;
+        gap: 14px;
+        min-height: 92px;
+        padding: 16px;
+        text-align: left;
+        transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+      }
+
+      .shortcut-card:hover {
+        border-color: rgba(20, 151, 91, .32);
+        box-shadow: 0 18px 38px rgba(19, 33, 54, .10);
+        transform: translateY(-2px);
+      }
+
+      .shortcut-icon {
+        align-items: center;
+        background: linear-gradient(135deg, rgba(20, 151, 91, .14), rgba(30, 110, 233, .10));
+        border-radius: 12px;
+        color: var(--green-dark);
+        display: flex;
+        flex: 0 0 48px;
+        height: 48px;
+        justify-content: center;
+        width: 48px;
+      }
+
+      .shortcut-icon svg {
+        height: 25px;
+        width: 25px;
+      }
+
+      .shortcut-title {
+        color: var(--nav);
+        font-weight: 760;
+      }
+
+      .shortcut-copy {
+        color: var(--muted);
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.35;
+        margin-top: 3px;
+      }
+
+      .shortcut-status {
+        border-radius: 999px;
+        display: inline-flex;
+        font-size: 10px;
+        font-weight: 760;
+        margin-top: 9px;
+        padding: 5px 8px;
+        text-transform: uppercase;
+      }
+
+      .shortcut-status.active {
+        background: rgba(20, 151, 91, .12);
+        color: var(--green-dark);
+      }
+
+      .shortcut-status.dev {
+        background: #eef3f8;
+        color: var(--muted);
+      }
+
+      body.dark .shortcut-card {
+        background: var(--panel);
+      }
+
+      body.dark .shortcut-status.dev {
+        background: #101a2b;
+      }
+
+      .metrics {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(6, minmax(130px, 1fr));
+        margin-bottom: 20px;
+      }
+
+      .metric {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        min-height: 116px;
+        overflow: hidden;
+        padding: 18px 18px 16px;
+        position: relative;
+      }
+
+      .metric::before {
+        background: var(--green);
+        content: "";
+        height: 4px;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+      }
+
+      .metric:nth-child(2)::before {
+        background: var(--primary);
+      }
+
+      .metric:nth-child(3)::before {
+        background: #16b981;
+      }
+
+      .metric:nth-child(4)::before {
+        background: var(--amber);
+      }
+
+      .metric:nth-child(5)::before {
+        background: #7b61ff;
+      }
+
+      .metric:nth-child(6)::before {
+        background: #0ea5e9;
+      }
+
+      .metric-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+        text-transform: uppercase;
+      }
+
+      .metric-value {
+        color: var(--nav);
+        font-size: 28px;
+        font-weight: 780;
+        margin-top: 10px;
+      }
+
+      .hero-metrics {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+        margin-bottom: 22px;
+      }
+
+      .hero-metric {
+        align-items: center;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 16px;
+        min-height: 108px;
+        padding: 20px;
+      }
+
+      .hero-metric-icon {
+        align-items: center;
+        background: var(--green-soft);
+        border-radius: 10px;
+        color: var(--green-dark);
+        display: flex;
+        flex: 0 0 52px;
+        font-size: 22px;
+        font-weight: 780;
+        height: 52px;
+        justify-content: center;
+      }
+
+      .hero-metric-icon svg {
+        height: 27px;
+        width: 27px;
+      }
+
+      .hero-metric-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+        text-transform: uppercase;
+      }
+
+      .hero-metric-value {
+        color: var(--nav);
+        font-size: 34px;
+        font-weight: 780;
+        line-height: 1;
+        margin-top: 9px;
+      }
+
+      .open-stat-row {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(6, minmax(132px, 1fr));
+        margin-bottom: 16px;
+      }
+
+      .open-stat-chip {
+        align-items: center;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        gap: 10px;
+        min-height: 64px;
+        padding: 11px 12px;
+      }
+
+      .open-stat-value {
+        color: var(--nav);
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+      }
+
+      .open-stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 760;
+        line-height: 1.25;
+        text-transform: uppercase;
+      }
+
+      .stat-info-btn {
+        align-items: center;
+        background: rgba(20, 151, 91, .10);
+        border: 1px solid rgba(20, 151, 91, .20);
+        border-radius: 999px;
+        color: var(--green-dark);
+        cursor: pointer;
+        display: inline-flex;
+        flex: 0 0 22px;
+        font-size: 12px;
+        font-weight: 840;
+        height: 22px;
+        justify-content: center;
+        margin-left: auto;
+        width: 22px;
+      }
+
+      .stat-info-popover {
+        background: var(--panel);
+        border: 1px solid rgba(20, 151, 91, .22);
+        border-radius: 10px;
+        box-shadow: 0 18px 42px rgba(19, 33, 54, .18);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 650;
+        line-height: 1.45;
+        max-width: 280px;
+        opacity: 0;
+        padding: 12px 14px;
+        pointer-events: none;
+        position: fixed;
+        transform: translateY(6px);
+        transition: opacity .16s ease, transform .16s ease;
+        z-index: 2200;
+      }
+
+      .stat-info-popover.show {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .stat-info-popover::before {
+        background: var(--panel);
+        border-left: 1px solid rgba(20, 151, 91, .22);
+        border-top: 1px solid rgba(20, 151, 91, .22);
+        content: "";
+        height: 10px;
+        left: 18px;
+        position: absolute;
+        top: -6px;
+        transform: rotate(45deg);
+        width: 10px;
+      }
+
+      body.dark .stat-info-btn {
+        background: rgba(39, 182, 106, .14);
+        border-color: rgba(184, 244, 211, .18);
+        color: #b8f4d3;
+      }
+
+      .attention-panel {
+        border-color: rgba(245, 158, 11, .36);
+        margin-bottom: 18px;
+      }
+
+      .attention-title {
+        align-items: center;
+        display: flex;
+        gap: 10px;
+      }
+
+      .attention-dot {
+        animation: attentionBlink 1.1s ease-in-out infinite;
+        background: #f59e0b;
+        border-radius: 999px;
+        box-shadow: 0 0 0 5px rgba(245, 158, 11, .14);
+        height: 10px;
+        position: relative;
+        width: 10px;
+      }
+
+      .attention-dot::after {
+        animation: attentionPulse 1.4s ease-out infinite;
+        border: 1px solid rgba(245, 158, 11, .55);
+        border-radius: inherit;
+        content: "";
+        inset: -7px;
+        position: absolute;
+      }
+
+      @keyframes livePulse {
+        0% { opacity: .75; transform: scale(.55); }
+        100% { opacity: 0; transform: scale(1.8); }
+      }
+
+      @keyframes attentionPulse {
+        0% { opacity: .8; transform: scale(.45); }
+        100% { opacity: 0; transform: scale(1.9); }
+      }
+
+      @keyframes attentionBlink {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: .72; transform: scale(.82); }
+      }
+
+      .hold-attention-list {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        padding: 14px 18px 18px;
+      }
+
+      .hold-attention-item {
+        align-items: center;
+        background: #f1fbf6;
+        border: 1px solid #bdebd1;
+        border-radius: 10px;
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        min-height: 72px;
+        padding: 12px 14px;
+      }
+
+      .hold-attention-item.warning {
+        background: #fff8ed;
+        border-color: #ffd89a;
+      }
+
+      .hold-attention-item.danger {
+        background: #fff0f0;
+        border-color: #ffc7c7;
+      }
+
+      .hold-attention-main {
+        color: var(--nav);
+        font-weight: 760;
+      }
+
+      .hold-attention-separator {
+        background: currentColor;
+        border-radius: 999px;
+        display: inline-block;
+        height: 6px;
+        margin: 0 7px 2px;
+        opacity: .38;
+        width: 6px;
+      }
+
+      .hold-attention-meta {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+        margin-top: 3px;
+      }
+
+      .hold-deadline-pill {
+        background: rgba(20, 151, 91, .12);
+        border-radius: 999px;
+        color: var(--green-dark);
+        flex: 0 0 auto;
+        font-size: 12px;
+        font-weight: 760;
+        padding: 7px 10px;
+      }
+
+      .hold-attention-item.warning .hold-deadline-pill {
+        background: #fff2d9;
+        color: #9a5b09;
+      }
+
+      .hold-attention-item.danger .hold-deadline-pill {
+        background: #ffe5e5;
+        color: var(--red);
+      }
+
+      body.dark .hold-attention-item {
+        background: #1c332d;
+        border-color: rgba(184, 244, 211, .16);
+      }
+
+      body.dark .hold-attention-item.warning {
+        background: #3a2d1d;
+        border-color: #61481f;
+      }
+
+      body.dark .hold-attention-item.danger {
+        background: #4b1d1d;
+        border-color: #7f2b2b;
+      }
+
+      body.dark .hold-deadline-pill {
+        background: rgba(39, 182, 106, .14);
+        color: #b8f4d3;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1.2fr 0.8fr;
+        margin-bottom: 20px;
+      }
+
+      .recap-grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: 1fr;
+        margin-bottom: 20px;
+      }
+
+      .composition-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .composition-head {
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        padding: 18px 20px;
+      }
+
+      .composition-title {
+        font-size: 17px;
+        font-weight: 780;
+      }
+
+      .segmented {
+        background: #eef3f8;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        display: inline-flex;
+        padding: 4px;
+      }
+
+      .segmented button {
+        background: transparent;
+        border: 0;
+        border-radius: 999px;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        font-weight: 720;
+        padding: 9px 14px;
+      }
+
+      .segmented button.active {
+        background: #ffffff;
+        color: var(--green-dark);
+        box-shadow: 0 8px 18px rgba(19, 33, 54, 0.12);
+      }
+
+      body.dark .segmented {
+        background: #101a2b;
+      }
+
+      body.dark .segmented button.active {
+        background: #24324a;
+        color: #c7f5dd;
+      }
+
+      .composition-body {
+        display: grid;
+        gap: 22px;
+        grid-template-columns: minmax(210px, .36fr) minmax(0, .64fr);
+        padding: 20px;
+      }
+
+      .composition-total {
+        background: linear-gradient(135deg, var(--green-soft), #ffffff);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+      }
+
+      body.dark .composition-total {
+        background: #101a2b;
+      }
+
+      .composition-number {
+        color: var(--nav);
+        font-size: 40px;
+        font-weight: 780;
+        line-height: 1;
+        margin-top: 10px;
+      }
+
+      .composition-note {
+        color: var(--muted);
+        font-weight: 750;
+        margin-top: 12px;
+      }
+
+      .sellthrough {
+        align-items: center;
+        border-top: 1px solid var(--line);
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 112px 1fr;
+        margin-top: 18px;
+        padding-top: 18px;
+      }
+
+      .donut {
+        align-items: center;
+        background:
+          radial-gradient(circle at center, var(--panel) 0 52%, transparent 53%),
+          conic-gradient(var(--green) var(--sold-deg), #dbe4ef 0);
+        border-radius: 999px;
+        display: flex;
+        height: 106px;
+        justify-content: center;
+        width: 106px;
+      }
+
+      .donut-value {
+        color: var(--nav);
+        font-size: 18px;
+        font-weight: 780;
+      }
+
+      .legend {
+        display: grid;
+        gap: 8px;
+      }
+
+      .legend-row {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .legend-left {
+        align-items: center;
+        display: flex;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .legend-dot {
+        border-radius: 999px;
+        flex: 0 0 10px;
+        height: 10px;
+        width: 10px;
+      }
+
+      .legend-dot.sold {
+        background: var(--green);
+      }
+
+      .legend-dot.unsold {
+        background: #dbe4ef;
+      }
+
+      .strategy-note {
+        background: var(--primary-soft);
+        border-radius: 8px;
+        color: var(--nav);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.45;
+        margin-top: 14px;
+        padding: 12px;
+      }
+
+      .dev-locked {
+        position: relative;
+      }
+
+      .dev-locked-content {
+        filter: blur(5px);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .dev-notice {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        left: 50%;
+        max-width: 520px;
+        padding: 24px;
+        position: absolute;
+        text-align: center;
+        top: 120px;
+        transform: translateX(-50%);
+        width: calc(100% - 40px);
+        z-index: 2;
+      }
+
+      body.dark .dev-notice {
+        background: rgba(23, 32, 51, 0.92);
+      }
+
+      .dev-notice-title {
+        color: var(--nav);
+        font-size: 18px;
+        font-weight: 780;
+      }
+
+      .dev-notice-text {
+        color: var(--muted);
+        font-weight: 650;
+        line-height: 1.5;
+      }
+
+      .composition-bars {
+        display: grid;
+        gap: 13px;
+      }
+
+      .type-card-grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        padding: 20px;
+      }
+
+      .type-stock-card {
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        min-height: 260px;
+        padding: 16px;
+      }
+
+      body.dark .type-stock-card {
+        background: #101a2b;
+      }
+
+      .type-stock-name {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+        min-height: 30px;
+        text-transform: uppercase;
+      }
+
+      .type-stock-value {
+        color: var(--nav);
+        font-size: 30px;
+        font-weight: 780;
+        line-height: 1;
+        margin-top: 8px;
+      }
+
+      .type-stock-bar {
+        background: #e7edf5;
+        border-radius: 999px;
+        height: 8px;
+        margin-top: 14px;
+        overflow: hidden;
+      }
+
+      .type-stock-fill {
+        background: linear-gradient(90deg, var(--green), var(--primary));
+        border-radius: 999px;
+        height: 100%;
+      }
+
+      .block-list {
+        align-content: start;
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+        margin-top: 14px;
+      }
+
+      .stock-card-top {
+        align-items: flex-start;
+        display: flex;
+        gap: 14px;
+        justify-content: space-between;
+      }
+
+      .stock-card-meta {
+        min-width: 0;
+      }
+
+      .stock-card-action {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--green-dark);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 760;
+        padding: 8px 11px;
+        white-space: nowrap;
+      }
+
+      body.dark .stock-card-action {
+        background: #172033;
+      }
+
+      .unit-code-chip {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--nav);
+        display: inline-flex;
+        font-size: 12px;
+        font-weight: 720;
+        min-height: 30px;
+        padding: 6px 10px;
+      }
+
+      .block-summary-chip {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--nav);
+        cursor: pointer;
+        display: flex;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 720;
+        gap: 8px;
+        justify-content: space-between;
+        min-height: 31px;
+        padding: 9px 10px;
+        text-align: left;
+        width: 100%;
+      }
+
+      .block-summary-chip:hover {
+        border-color: var(--green);
+        box-shadow: 0 8px 18px rgba(20, 151, 91, 0.14);
+        transform: translateY(-1px);
+      }
+
+      .block-summary-chip.ready-100 {
+        background: linear-gradient(135deg, #e8f7ef, #eaf3ff);
+        border-color: rgba(20, 151, 91, .38);
+        color: var(--green-dark);
+      }
+
+      .ready-badge {
+        background: rgba(20, 151, 91, .12);
+        border: 1px solid rgba(20, 151, 91, .24);
+        border-radius: 999px;
+        color: var(--green-dark);
+        display: inline-flex;
+        font-size: 11px;
+        font-weight: 760;
+        margin-top: 8px;
+        padding: 5px 8px;
+      }
+
+      .stock-detail-summary {
+        background: var(--green-soft);
+        border-radius: 10px;
+        color: var(--nav);
+        font-size: 19px;
+        font-weight: 780;
+        padding: 16px;
+      }
+
+      .stock-section-gap {
+        margin-top: 18px;
+      }
+
+      .stock-detail-meta {
+        background: #f8fafc;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+      }
+
+      body.dark .stock-detail-meta {
+        background: #101a2b;
+      }
+
+      .unit-grid {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+      }
+
+      body.dark .block-summary-chip {
+        background: #172033;
+      }
+
+      body.dark .block-summary-chip.ready-100 {
+        background: linear-gradient(135deg, rgba(20, 151, 91, .20), rgba(30, 110, 233, .14));
+        border-color: rgba(184, 244, 211, .28);
+        color: #b8f4d3;
+      }
+
+      .block-summary-chip span {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      body.dark .unit-code-chip {
+        background: #172033;
+      }
+
+      .unit-code-chip.ready-100 {
+        background: var(--green-soft);
+        border-color: rgba(20, 151, 91, .34);
+        color: var(--green-dark);
+      }
+
+      .block-group-head {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 9px;
+      }
+
+      .block-name {
+        color: var(--nav);
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .block-count {
+        background: var(--green-soft);
+        border-radius: 999px;
+        color: var(--green-dark);
+        font-size: 12px;
+        font-weight: 760;
+        padding: 4px 8px;
+        white-space: nowrap;
+      }
+
+      .unit-chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .unit-chip {
+        background: #eef3f8;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 8px;
+      }
+
+      body.dark .unit-chip {
+        background: #101a2b;
+      }
+
+      .panel-footnote {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-weight: 650;
+        padding: 14px 20px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .panel-head {
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 18px;
+      }
+
+      .panel-title {
+        font-size: 16px;
+        font-weight: 780;
+      }
+
+      .open-breakdown-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        padding: 16px;
+      }
+
+      .mini-breakdown {
+        display: grid;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .mini-breakdown-row {
+        display: grid;
+        gap: 8px;
+        grid-template-columns: minmax(70px, 1fr) minmax(48px, .7fr) auto;
+        align-items: center;
+      }
+
+      .mini-breakdown-label {
+        color: var(--nav);
+        font-size: 12px;
+        font-weight: 720;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .mini-breakdown-track {
+        background: #eef3f8;
+        border-radius: 999px;
+        height: 7px;
+        overflow: hidden;
+      }
+
+      .mini-breakdown-fill {
+        background: linear-gradient(90deg, var(--green), var(--primary));
+        border-radius: 999px;
+        height: 100%;
+      }
+
+      .mini-breakdown-value {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      body.dark .mini-breakdown-track {
+        background: #314158;
+      }
+
+      .open-running-alert {
+        align-items: center;
+        background: linear-gradient(90deg, #fff4df, #fff8ed);
+        border: 1px solid #ffe0ad;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        color: #8a4f0f;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 18px;
+        overflow: hidden;
+        padding: 12px 14px;
+      }
+
+      .open-alert-label {
+        background: rgba(199, 122, 22, .12);
+        border-radius: 999px;
+        flex: 0 0 auto;
+        font-size: 11px;
+        font-weight: 760;
+        padding: 7px 10px;
+        text-transform: uppercase;
+      }
+
+      .open-alert-window {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .open-alert-track {
+        display: inline-flex;
+        font-weight: 720;
+        gap: 34px;
+        min-width: max-content;
+        white-space: nowrap;
+        animation: tickerMove 34s linear infinite;
+      }
+
+      body.dark .open-running-alert {
+        background: linear-gradient(90deg, #3a2d1d, #332a24);
+        border-color: #61481f;
+        color: #ffd7a3;
+      }
+
+      .open-alert-list {
+        display: grid;
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .open-alert-item {
+        align-items: center;
+        background: #fff8ed;
+        border: 1px solid #ffe0ad;
+        border-radius: 10px;
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        padding: 12px 14px;
+      }
+
+      .open-alert-item.danger {
+        background: #fff0f0;
+        border-color: #ffc7c7;
+      }
+
+      body.dark .open-alert-item {
+        background: #3a2d1d;
+        border-color: #61481f;
+      }
+
+      body.dark .open-alert-item.danger {
+        background: #44232b;
+        border-color: #70404a;
+      }
+
+      .bars {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .bar-row {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 150px 1fr 52px;
+        align-items: center;
+      }
+
+      .bar-track {
+        background: #eef3f8;
+        border-radius: 999px;
+        height: 12px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        background: linear-gradient(90deg, var(--green), var(--primary));
+        border-radius: 999px;
+        height: 100%;
+      }
+
+      .table-wrap {
+        overflow: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        min-width: 980px;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 13px 16px;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      th {
+        background: #f6f9fc;
+        color: #4b5567;
+        font-size: 12px;
+        font-weight: 760;
+        position: sticky;
+        text-transform: uppercase;
+        top: 0;
+      }
+
+      tr:hover td {
+        background: #f8fbff;
+      }
+
+      tr.open-section-row td {
+        background: #e9eef5;
+        color: var(--nav);
+        font-weight: 780;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      tr.open-col-row th {
+        background: #152033;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 780;
+        letter-spacing: .05em;
+        position: static;
+        text-transform: uppercase;
+        top: auto;
+        white-space: nowrap;
+      }
+
+      .open-table th,
+      .open-table td {
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        text-align: center;
+      }
+
+      .open-table td:nth-child(6) {
+        text-align: left;
+      }
+
+      tr.open-row-available td {
+        background: #f1fbf6;
+      }
+
+      tr.open-row-hold td {
+        background: #fff8ed;
+      }
+
+      tr.open-row-booking td {
+        background: #f6f8fb;
+      }
+
+      tr.open-row-process td {
+        background: #eef5ff;
+      }
+
+      tr.open-row-unavailable td {
+        background: #fff7ed;
+      }
+
+      body.dark tr.open-section-row td {
+        background: #24334b;
+      }
+
+      body.dark tr.open-col-row th {
+        background: #0f172a;
+      }
+
+      body.dark tr.open-row-available td {
+        background: #1c332d;
+      }
+
+      body.dark tr.open-row-hold td {
+        background: #3a2d1d;
+      }
+
+      body.dark tr.open-row-booking td {
+        background: #253144;
+      }
+
+      body.dark tr.open-row-process td {
+        background: #22334f;
+      }
+
+      body.dark tr.open-row-unavailable td {
+        background: #3a2d1d;
+      }
+
+      .badge {
+        border-radius: 999px;
+        display: inline-flex;
+        font-size: 12px;
+        font-weight: 720;
+        padding: 5px 9px;
+      }
+
+      .badge.available {
+        background: #e7f8ef;
+        color: var(--green);
+      }
+
+      .badge.sold {
+        background: #edf1f7;
+        color: #334155;
+      }
+
+      .badge.hold,
+      .badge.booking {
+        background: #fff2d9;
+        color: var(--amber);
+      }
+
+      .badge.process {
+        background: #eaf2ff;
+        color: var(--primary);
+      }
+
+      .badge.unavailable {
+        background: #fff2d9;
+        color: #9a5b09;
+      }
+
+      body.dark .badge.unavailable {
+        background: rgba(245, 158, 11, .16);
+        color: #ffd08a;
+      }
+
+      .deadline.danger {
+        color: var(--red);
+        font-weight: 760;
+      }
+
+      .empty {
+        color: var(--muted);
+        line-height: 1.6;
+        padding: 34px;
+        text-align: center;
+      }
+
+      .skeleton-page {
+        display: grid;
+        gap: 20px;
+      }
+
+      .skeleton-row {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(3, minmax(190px, 1fr));
+      }
+
+      .skeleton-row.small {
+        gap: 14px;
+      }
+
+      .skeleton-card,
+      .skeleton-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .skeleton-card {
+        min-height: 118px;
+        padding: 22px;
+      }
+
+      .skeleton-panel {
+        min-height: 260px;
+        padding: 22px;
+      }
+
+      .skeleton-line,
+      .skeleton-block {
+        background: linear-gradient(90deg, #edf3f8 0%, #f8fbfd 44%, #edf3f8 88%);
+        background-size: 220% 100%;
+        border-radius: 999px;
+        animation: shimmer 1.2s ease-in-out infinite;
+      }
+
+      body.dark .skeleton-line,
+      body.dark .skeleton-block {
+        background: linear-gradient(90deg, #1e2b42 0%, #2a3952 44%, #1e2b42 88%);
+        background-size: 220% 100%;
+      }
+
+      .skeleton-line {
+        height: 12px;
+        margin-bottom: 14px;
+        width: 46%;
+      }
+
+      .skeleton-line.wide {
+        width: 82%;
+      }
+
+      .skeleton-line.short {
+        width: 28%;
+      }
+
+      .skeleton-block {
+        height: 36px;
+        width: 58%;
+      }
+
+      .skeleton-bars {
+        display: grid;
+        gap: 16px;
+        margin-top: 18px;
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 100% 0; }
+        100% { background-position: -100% 0; }
+      }
+
+      .insight-strip {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 20px;
+      }
+
+      .insight {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 16px 18px;
+      }
+
+      .insight-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+        text-transform: uppercase;
+      }
+
+      .insight-text {
+        color: var(--nav);
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 1040px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        body.sidebar-mini .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          height: auto;
+          position: relative;
+        }
+
+        body.sidebar-mini .sidebar {
+          overflow: auto;
+        }
+
+        body.sidebar-mini .brand span,
+        body.sidebar-mini .nav-section {
+          opacity: 1;
+          pointer-events: auto;
+          width: auto;
+        }
+
+        .metrics,
+        .hero-metrics,
+        .open-stat-row,
+        .open-breakdown-grid,
+        .grid,
+        .recap-grid,
+        .composition-body,
+        .sellthrough,
+        .type-stock-card,
+        .insight-strip,
+        .shortcut-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .topbar,
+        .page-title {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .topbar-actions,
+        .topbar-left {
+          flex-wrap: wrap;
+        }
+
+        .welcome-strip {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .welcome-strip::after {
+          right: -20px;
+          top: 20px;
+        }
+
+        .search {
+          min-width: 0;
+          width: 100%;
+        }
+
+        .topbar-search {
+          min-width: 0;
+          width: 100%;
+        }
+
+        .content {
+          padding: 18px;
+        }
+
+        .metrics,
+        .hero-metrics,
+        .open-stat-row,
+        .open-breakdown-grid,
+        .grid,
+        .recap-grid,
+        .composition-body,
+        .sellthrough,
+        .type-stock-card,
+        .insight-strip,
+        .shortcut-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .skeleton-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="splashing">
+    <div class="splash-screen" id="splash-screen" aria-label="Memuat HGR Portal">
+      <div class="splash-card">
+        <img class="splash-logo" id="splash-logo" alt="Hukoci Green Residence">
+        <div class="splash-title">
+          <span>HGR</span>
+          <span>Portal</span>
+        </div>
+        <div class="splash-subtitle">Menyiapkan dashboard perusahaan</div>
+        <div class="splash-loader"><span></span></div>
+      </div>
+    </div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" alt="Hukoci Green Residence" src="data:image/png;base64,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">
+          <span>HGR Portal</span>
+          <button class="sidebar-toggle" id="sidebar-toggle" title="Ciutkan sidebar" aria-label="Ciutkan sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+          </button>
+        </div>
+        <button class="nav-btn nav-home active" data-view="dashboard" title="Dashboard">
+          <span class="nav-home-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 11.5 12 4l8.5 7.5"></path>
+              <path d="M5.5 10.5V20h13v-9.5"></path>
+              <path d="M10 20v-5h4v5"></path>
+            </svg>
+          </span>
+          <span class="nav-home-text">Dashboard</span>
+        </button>
+        <div class="nav-section" data-nav-section>
+          <button class="nav-label" type="button" title="Management">
+            <span class="nav-label-main">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3 19 6v5c0 4.6-2.9 7.8-7 10-4.1-2.2-7-5.4-7-10V6l7-3Z"></path>
+                  <path d="m9.5 12 1.7 1.7 3.6-4"></path>
+                </svg>
+              </span>
+              <span class="nav-text">Management</span>
+            </span>
+          </button>
+          <div class="nav-items"><div class="nav-items-inner">
+            <button class="nav-btn" data-view="master">Summary Unit</button>
+            <button class="nav-btn" data-view="stock-summary">Summary Stok</button>
+          </div></div>
+        </div>
+
+        <div class="nav-section collapsed" data-nav-section>
+          <button class="nav-label" type="button" title="Admin">
+            <span class="nav-label-main">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 7h8"></path>
+                  <path d="M8 11h8"></path>
+                  <path d="M8 15h5"></path>
+                  <rect x="5" y="3" width="14" height="18" rx="2"></rect>
+                </svg>
+              </span>
+              <span class="nav-text">Admin</span>
+            </span>
+          </button>
+          <div class="nav-items"><div class="nav-items-inner">
+            <button class="nav-btn" data-view="units">Open Blok</button>
+            <button class="nav-btn" data-view="customers">Data Konsumen</button>
+            <button class="nav-btn" data-view="documents">Berkas & Akad</button>
+          </div></div>
+        </div>
+
+        <div class="nav-section collapsed" data-nav-section>
+          <button class="nav-label" type="button" title="Teknik">
+            <span class="nav-label-main">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.7 6.3a4 4 0 0 0-5 5L4 17v3h3l5.7-5.7a4 4 0 0 0 5-5"></path>
+                  <path d="m15 5 4 4"></path>
+                  <path d="m16 4 4 4"></path>
+                </svg>
+              </span>
+              <span class="nav-text">Teknik</span>
+            </span>
+          </button>
+          <div class="nav-items"><div class="nav-items-inner">
+            <button class="nav-btn" data-view="ready">Ready Stock</button>
+            <button class="nav-btn" data-view="construction">Progress Pembangunan</button>
+            <button class="nav-btn" data-view="ready-100">Unit Ready 100%</button>
+          </div></div>
+        </div>
+
+        <div class="nav-section collapsed" data-nav-section>
+          <button class="nav-label" type="button" title="Sales / Marketing">
+            <span class="nav-label-main">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3"></circle>
+                  <path d="M3.5 20a5.5 5.5 0 0 1 11 0"></path>
+                  <path d="M16 11.5a2.5 2.5 0 0 0 0-5"></path>
+                  <path d="M17 20a4.5 4.5 0 0 0-2.2-3.9"></path>
+                </svg>
+              </span>
+              <span class="nav-text">Sales / Marketing</span>
+            </span>
+          </button>
+          <div class="nav-items"><div class="nav-items-inner">
+            <button class="nav-btn" data-view="sales">Penjualan</button>
+            <button class="nav-btn" data-view="hold">Hold / Booking</button>
+            <button class="nav-btn" data-view="sales-performance">Performa Sales</button>
+          </div></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div>
+              <div class="topbar-title">HGR Portal</div>
+              <div class="topbar-subtitle">Management, Admin, Teknik, Sales / Marketing</div>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <div class="clock-pill" id="clock-pill">Memuat waktu...</div>
+            <button class="icon-btn" id="refresh-btn" title="Refresh data" aria-label="Refresh data">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 1-15.1 6.6"></path>
+                <path d="M3 12A9 9 0 0 1 18.1 5.4"></path>
+                <path d="M18 2v4h-4"></path>
+                <path d="M6 22v-4h4"></path>
+              </svg>
+            </button>
+            <button class="icon-btn" id="search-toggle-btn" title="Cari" aria-label="Cari">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.5-3.5"></path>
+              </svg>
+            </button>
+            <label class="topbar-search">
+              <span class="search-icon">âŒ•</span>
+              <input class="search" id="global-search" placeholder="Cari unit / nama / blok / sales...">
+            </label>
+            <button class="icon-btn" id="notification-btn" title="Notifikasi" aria-label="Notifikasi">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-dot"></span>
+            </button>
+            <button class="icon-btn" id="settings-btn" title="Pengaturan" aria-label="Pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"></path>
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.04.04a2 2 0 1 1-2.83 2.83l-.04-.04A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.05a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.04.04a2 2 0 1 1-2.83-2.83l.04-.04A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.05A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.04-.04a2 2 0 1 1 2.83-2.83l.04.04A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.05a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.04-.04a2 2 0 1 1 2.83 2.83l-.04.04A1.7 1.7 0 0 0 19.4 9c.4.61.95 1 1.55 1H21a2 2 0 1 1 0 4h-.05A1.7 1.7 0 0 0 19.4 15Z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="content">
+          <div class="page-title">
+            <div>
+              <h1 id="page-title">Dashboard</h1>
+              <div class="muted" id="page-subtitle">Ringkasan penjualan dan stok unit rumah.</div>
+            </div>
+            <div class="last-update-pill" id="last-update-pill">
+              <span class="last-update-dot"></span>
+              <span>Last update: menunggu data</span>
+            </div>
+          </div>
+
+          <div id="app-content">
+            <div class="skeleton-page">
+              <div class="skeleton-row">
+                <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+                <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+                <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+              </div>
+              <div class="skeleton-panel">
+                <div class="skeleton-line wide"></div>
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-bars">
+                  <div class="skeleton-line wide"></div>
+                  <div class="skeleton-line wide"></div>
+                  <div class="skeleton-line wide"></div>
+                  <div class="skeleton-line wide"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="notification-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">Notifikasi</div>
+          <button class="modal-close" data-close-modal="notification-modal">Ã—</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <strong>Belum ada notifikasi baru</strong>
+              <div class="muted">Nanti perubahan data dan catatan versi akan muncul di sini.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="settings-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">Pengaturan</div>
+          <button class="modal-close" data-close-modal="settings-modal">Ã—</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-row">
+            <div>
+              <strong>Dark mode</strong>
+              <div class="muted">Ganti tampilan portal terang atau gelap.</div>
+            </div>
+            <button class="toggle" id="theme-toggle"><span></span></button>
+          </div>
+          <div class="setting-row setting-field">
+            <div>
+              <label for="ticker-setting">Running text dashboard</label>
+              <div class="muted">Pisahkan tiap info dengan baris baru. Cocok untuk catatan update, maintenance, atau versi portal.</div>
+            </div>
+            <textarea id="ticker-setting" placeholder="Contoh: HGR Portal v2 sedang dikembangkan"></textarea>
+            <div class="setting-actions">
+              <button class="setting-action" id="save-ticker" type="button">Simpan info</button>
+              <button class="setting-action secondary" id="reset-ticker" type="button">Reset default</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="stock-detail-modal">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title">Rincian Stock Blok</div>
+          <button class="modal-close" data-close-modal="stock-detail-modal">Ã—</button>
+        </div>
+        <div class="modal-body" id="stock-detail-body"></div>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        view: 'dashboard',
+        rows: [],
+        summary: null,
+        reports: null,
+        masterRecap: null,
+        recapMode: 'total',
+        stockBlocks: {},
+        query: '',
+        type: '',
+        status: '',
+        tickerItems: []
+      };
+
+      const defaultTickerItems = [
+        'Update portal: Dashboard sekarang menjadi halaman utama HGR Portal',
+        'Menu aktif tahap awal: Summary Unit dan Summary Stok',
+        'Data rekapitulasi tersambung ke spreadsheet induk perusahaan',
+        'Shortcut dashboard siap dipakai untuk masuk cepat ke menu operasional'
+      ];
+
+      const viewMeta = {
+        dashboard: ['Dashboard', 'Summary utama untuk management dari semua sumber data.'],
+        master: ['Summary Unit', 'Ringkasan unit keseluruhan dari data rekapitulasi perusahaan.'],
+        'stock-summary': ['Summary Stok', 'Total stok, unit ready 100%, unit terjual, dan proses pembangunan.'],
+        units: ['Open Blok', 'Data unit open blok, status hold, booking, proses, dan sales handling.'],
+        customers: ['Data Konsumen', 'Database konsumen untuk kebutuhan administrasi.'],
+        documents: ['Berkas & Akad', 'Monitoring kelengkapan berkas, SPK, akad, dan administrasi.'],
+        ready: ['Ready Stock', 'Unit yang siap dijual dan tersedia.'],
+        construction: ['Progress Pembangunan', 'Monitoring progress bangunan dari divisi teknik.'],
+        'ready-100': ['Unit Ready 100%', 'Rumah progress 100% yang sudah siap ditawarkan.'],
+        sales: ['Penjualan', 'Unit terjual dan rekap penjualan.'],
+        hold: ['Hold / Booking', 'Unit hold dan booking beserta deadline.'],
+        'sales-performance': ['Performa Sales', 'Rekap performa sales dan marketing.']
+      };
+
+      document.querySelectorAll('[data-nav-section] > .nav-label').forEach(button => {
+        button.addEventListener('click', () => {
+          const section = button.closest('[data-nav-section]');
+          if (document.body.classList.contains('sidebar-mini')) {
+            document.body.classList.remove('sidebar-mini');
+            section?.classList.remove('collapsed');
+            return;
+          }
+          section?.classList.toggle('collapsed');
+        });
+      });
+
+      document.getElementById('sidebar-toggle').addEventListener('click', event => {
+        event.stopPropagation();
+        document.body.classList.toggle('sidebar-mini');
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          activateView(button.dataset.view);
+        });
+      });
+
+      document.getElementById('global-search').addEventListener('input', event => {
+        state.query = event.target.value.toLowerCase();
+        render();
+      });
+
+      document.getElementById('refresh-btn').addEventListener('click', loadData);
+      document.getElementById('search-toggle-btn').addEventListener('click', toggleSearch);
+      document.getElementById('notification-btn').addEventListener('click', () => openModal('notification-modal'));
+      document.getElementById('settings-btn').addEventListener('click', () => openModal('settings-modal'));
+      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('save-ticker').addEventListener('click', saveTickerSetting);
+      document.getElementById('reset-ticker').addEventListener('click', resetTickerSetting);
+
+      document.addEventListener('click', event => {
+        const button = event.target.closest('[data-stock-block]');
+        if (!button) return;
+        openStockBlockModal(button.dataset.stockBlock);
+      });
+
+      document.addEventListener('click', event => {
+        const shortcut = event.target.closest('[data-shortcut-view]');
+        if (!shortcut) return;
+        activateView(shortcut.dataset.shortcutView);
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(button => {
+        button.addEventListener('click', () => closeModal(button.dataset.closeModal));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', event => {
+          if (event.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      function initShell() {
+        const savedTheme = localStorage.getItem('hgr-theme');
+        if (savedTheme === 'dark') document.body.classList.add('dark');
+        loadTickerSetting();
+        initSplash();
+        updateClock();
+        setInterval(updateClock, 1000);
+      }
+
+      function initSplash() {
+        const splash = document.getElementById('splash-screen');
+        const splashLogo = document.getElementById('splash-logo');
+        const brandLogo = document.querySelector('.brand-logo');
+        if (splashLogo && brandLogo) splashLogo.src = brandLogo.src;
+        window.setTimeout(() => {
+          splash?.classList.add('hide');
+          document.body.classList.remove('splashing');
+        }, 2800);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('clock-pill').textContent = now.toLocaleString('id-ID', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      function openModal(id) {
+        if (id === 'settings-modal') syncSettingsForm();
+        document.getElementById(id)?.classList.add('show');
+      }
+
+      function activateView(view) {
+        if (!view) return;
+        document.querySelectorAll('.nav-btn').forEach(item => {
+          item.classList.toggle('active', item.dataset.view === view);
+        });
+        document.querySelector(`.nav-btn[data-view="${view}"]`)?.closest('[data-nav-section]')?.classList.remove('collapsed');
+        state.view = view;
+        render();
+      }
+
+      function closeModal(id) {
+        document.getElementById(id)?.classList.remove('show');
+      }
+
+      function openStockBlockModal(key) {
+        const block = state.stockBlocks[key];
+        if (!block) return;
+        document.getElementById('stock-detail-body').innerHTML = `
+          <div class="stock-detail-summary">${escapeHtml(block.block)} : ${block.total} Unit</div>
+          <div class="stock-detail-meta">
+            <div>
+              <strong>${escapeHtml(block.type)}</strong>
+              <div class="muted">Rincian nomor unit tersedia di blok ${escapeHtml(block.block)}.</div>
+            </div>
+          </div>
+          <div class="unit-grid">
+            ${block.units.length
+              ? block.units.map(unit => {
+                  const ready = (block.readyUnits || []).includes(unit);
+                  return `<span class="unit-code-chip ${ready ? 'ready-100' : ''}">${escapeHtml(block.block)}-${escapeHtml(unit)}${ready ? ' | 100%' : ''}</span>`;
+                }).join('')
+              : '<span class="unit-code-chip">Nomor unit belum diisi</span>'}
+          </div>
+        `;
+        openModal('stock-detail-modal');
+      }
+
+      function toggleTheme() {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('hgr-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      }
+
+      function loadTickerSetting() {
+        const saved = localStorage.getItem('hgr-dashboard-ticker');
+        state.tickerItems = parseTickerText(saved).length ? parseTickerText(saved) : [...defaultTickerItems];
+        syncSettingsForm();
+      }
+
+      function syncSettingsForm() {
+        const input = document.getElementById('ticker-setting');
+        if (input) input.value = state.tickerItems.join('\n');
+      }
+
+      function parseTickerText(text) {
+        return String(text || '')
+          .split(/\r?\n/)
+          .map(item => item.trim())
+          .filter(Boolean);
+      }
+
+      function saveTickerSetting() {
+        const input = document.getElementById('ticker-setting');
+        const items = parseTickerText(input?.value);
+        state.tickerItems = items.length ? items : [...defaultTickerItems];
+        localStorage.setItem('hgr-dashboard-ticker', state.tickerItems.join('\n'));
+        if (state.view === 'dashboard') render();
+      }
+
+      function resetTickerSetting() {
+        state.tickerItems = [...defaultTickerItems];
+        localStorage.removeItem('hgr-dashboard-ticker');
+        syncSettingsForm();
+        if (state.view === 'dashboard') render();
+      }
+
+      function toggleSearch() {
+        const wrapper = document.querySelector('.topbar-search');
+        const input = document.getElementById('global-search');
+        wrapper.classList.toggle('open');
+        if (wrapper.classList.contains('open')) input.focus();
+      }
+
+      function loadData() {
+        document.getElementById('app-content').innerHTML = loadingSkeleton();
+        google.script.run
+          .withSuccessHandler(data => {
+            state.rows = data.rows || [];
+            state.summary = data.summary || {};
+            state.reports = data.reports || {};
+            state.masterRecap = data.masterRecap || null;
+            state.generatedAt = data.generatedAt || new Date().toISOString();
+            hydrateFilters();
+            render();
+          })
+          .withFailureHandler(error => {
+            document.getElementById('app-content').innerHTML = `<div class="empty">${escapeHtml(error.message || error)}</div>`;
+          })
+          .getAppData();
+      }
+
+      function loadingSkeleton() {
+        return `
+          <div class="skeleton-page">
+            <div class="skeleton-row">
+              <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+              <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+              <div class="skeleton-card"><div class="skeleton-line"></div><div class="skeleton-block"></div></div>
+            </div>
+            <div class="skeleton-row small">
+              <div class="skeleton-card"><div class="skeleton-line wide"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-card"><div class="skeleton-line wide"></div><div class="skeleton-line short"></div></div>
+              <div class="skeleton-card"><div class="skeleton-line wide"></div><div class="skeleton-line short"></div></div>
+            </div>
+            <div class="skeleton-panel">
+              <div class="skeleton-line wide"></div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-bars">
+                <div class="skeleton-line wide"></div>
+                <div class="skeleton-line wide"></div>
+                <div class="skeleton-line wide"></div>
+                <div class="skeleton-line wide"></div>
+                <div class="skeleton-line wide"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function hydrateFilters() {
+        const select = document.getElementById('type-filter');
+        if (!select) return;
+        const current = select.value;
+        const types = [...new Set(state.rows.map(row => row._type).filter(Boolean))].sort();
+        select.innerHTML = '<option value="">Semua type</option>' + types.map(type => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('');
+        select.value = current;
+      }
+
+      function render() {
+        const [title, subtitle] = viewMeta[state.view] || viewMeta.dashboard;
+        document.getElementById('page-title').textContent = title;
+        document.getElementById('page-subtitle').textContent = subtitle;
+        renderLastUpdate();
+
+        if (state.view === 'dashboard') {
+          renderDashboard();
+          return;
+        }
+
+        if (state.view === 'master') {
+          renderMasterRecap();
+          return;
+        }
+
+        if (state.view === 'stock-summary') {
+          renderStockSummary();
+          return;
+        }
+
+        if (state.view === 'units') {
+          renderOpenBlok();
+          return;
+        }
+
+        if (!['master', 'stock-summary'].includes(state.view)) {
+          renderDevelopmentNotice();
+          return;
+        }
+
+        if (state.view === 'ready-100') {
+          renderTable(filteredRows().filter(isReady100));
+          return;
+        }
+
+        if (state.view === 'sales-performance') {
+          renderReport('Performa Sales', state.summary?.salesCounts || {});
+          return;
+        }
+
+        if (['customers', 'documents', 'construction'].includes(state.view)) {
+          renderPlaceholder(state.view);
+          return;
+        }
+
+        if (state.view === 'report-type') {
+          renderReport('Type Rumah', state.summary?.typeCounts || {});
+          return;
+        }
+
+        if (state.view === 'report-sales') {
+          renderReport('Sales', state.summary?.salesCounts || {});
+          return;
+        }
+
+        const rows = filteredRows();
+        renderTable(rows);
+      }
+
+      function renderLastUpdate() {
+        const target = document.getElementById('last-update-pill');
+        if (!target) return;
+        const text = state.generatedAt
+          ? `Last update: ${formatDateTime(state.generatedAt)}`
+          : 'Last update: menunggu data';
+        target.innerHTML = `<span class="last-update-dot"></span><span>${escapeHtml(text)}</span>`;
+      }
+
+      function filteredRows() {
+        let rows = [...state.rows];
+        if (state.view === 'ready') rows = rows.filter(row => row._statusGroup === 'available');
+        if (state.view === 'sales') rows = rows.filter(row => row._statusGroup === 'sold');
+        if (state.view === 'hold') rows = rows.filter(row => ['hold', 'booking'].includes(row._statusGroup));
+        if (state.status) rows = rows.filter(row => row._statusGroup === state.status);
+        if (state.type) rows = rows.filter(row => row._type === state.type);
+        if (state.query) {
+          rows = rows.filter(row => [
+            row._customer,
+            row._type,
+            row._block,
+            row._unitNo,
+            row._status,
+            row._sales
+          ].join(' ').toLowerCase().includes(state.query));
+        }
+        return rows;
+      }
+
+      function renderDashboard() {
+        const summary = state.summary || {};
+        const master = state.masterRecap?.ok ? state.masterRecap : null;
+        const rumah = master?.rumah || {};
+        const readyTotal = master?.readyStock?.find(row => row.type?.toLowerCase() === 'total');
+        const typeSales = {};
+        (master?.pembangunan || []).forEach(row => {
+          if (row.type && row.type.toLowerCase() !== 'total') typeSales[row.type] = row.totalPenjualan || row.totalPembangunan || 0;
+        });
+        const rows = filteredRows();
+        document.getElementById('app-content').innerHTML = `
+          ${welcomeStrip(rows.length)}
+          ${dashboardTicker()}
+          ${dashboardShortcuts()}
+        `;
+      }
+
+      function dashboardTicker() {
+        const items = state.tickerItems?.length ? state.tickerItems : defaultTickerItems;
+        const text = [...items, ...items].map(item => `<span>${escapeHtml(item)}</span>`).join('<span class="ticker-dot">&bull;</span>');
+        return `
+          <div class="dashboard-ticker" aria-label="Pengumuman dashboard">
+            <div class="ticker-label">Info Portal</div>
+            <div class="ticker-window"><div class="ticker-track">${text}</div></div>
+          </div>
+        `;
+      }
+
+      function dashboardShortcuts() {
+        const shortcuts = [
+          ['master', 'Summary Unit', 'Total unit, terjual, dan belum terjual proyek.', 'Aktif', 'homes'],
+          ['stock-summary', 'Summary Stok', 'Stock belum terjual dan unit ready 100%.', 'Aktif', 'building-ready'],
+          ['units', 'Open Blok', 'Pantau status hold, booking, proses, dan sales.', 'Aktif', 'open-home'],
+          ['construction', 'Teknik', 'Progress pembangunan dan kesiapan unit.', 'Dev', 'building-ready'],
+          ['hold', 'Hold / Booking', 'Deadline hold dan booking untuk tim sales.', 'Dev', 'sold-home'],
+          ['sales-performance', 'Performa Sales', 'Ringkasan performa sales dan marketing.', 'Dev', 'sold-home']
+        ];
+        return `
+          <div class="shortcut-grid">
+            ${shortcuts.map(([view, title, copy, status, icon]) => `
+              <button class="shortcut-card" type="button" data-shortcut-view="${view}">
+                <span class="shortcut-icon">${metricIcon(icon)}</span>
+                <span>
+                  <span class="shortcut-title">${escapeHtml(title)}</span>
+                  <span class="shortcut-copy">${escapeHtml(copy)}</span>
+                  <span class="shortcut-status ${status === 'Aktif' ? 'active' : 'dev'}">${escapeHtml(status)}</span>
+                </span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function welcomeStrip(visibleRows) {
+        const now = new Date();
+        const hour = now.getHours();
+        const greeting = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam';
+        const date = now.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+        return `
+          <div class="welcome-strip">
+            <div class="welcome-copy">
+              <div class="welcome-eyebrow">HGR Portal</div>
+              <div class="welcome-title">${greeting}, selamat datang di dashboard management.</div>
+              <div class="welcome-note">Pantau ringkasan unit, stok, penjualan, dan aktivitas operasional dari satu tempat.</div>
+            </div>
+            <div class="welcome-chip">${escapeHtml(date)} â€¢ ${visibleRows} data</div>
+          </div>
+        `;
+      }
+
+      function renderMasterRecap() {
+        const master = state.masterRecap;
+        if (!master?.ok) {
+          document.getElementById('app-content').innerHTML = `<div class="empty">${escapeHtml(master?.message || 'Data rekapitulasi belum terbaca.')}</div>`;
+          return;
+        }
+
+        const rumah = master.rumah || {};
+        document.getElementById('app-content').innerHTML = `
+          <div class="hero-metrics">
+            ${heroMetric('Total Unit Keseluruhan', rumah.totalUnit, 'homes')}
+            ${heroMetric('Total Unit Terjual', rumah.terjual, 'sold-home')}
+            ${heroMetric('Total Unit Belum Terjual', rumah.belumTerjual, 'open-home')}
+          </div>
+          <div class="recap-grid">
+            ${compositionPanel(master.pembangunan || [])}
+          </div>
+        `;
+        bindCompositionTabs();
+      }
+
+      function renderStockSummary() {
+        const master = state.masterRecap?.ok ? state.masterRecap : null;
+        const rumah = master?.rumah || {};
+        const totalUnits = rumah.totalUnit || 0;
+        const stockUnits = rumah.belumTerjual || 0;
+        const officialReadyTotal = getOfficialReadyStockTotal(master);
+        const stockDetail = buildOpenBlockStockDetail();
+        const statusReadyDetail = buildReadyStockDetailFromStatus();
+        const openBlockReadyDetail = buildOpenBlockStockDetail(row => isReady100(row));
+        const readyStatusDetail = statusReadyDetail.length ? statusReadyDetail : openBlockReadyDetail;
+        const readyDetailSource = statusReadyDetail.length ? 'STATUS RUMAH' : 'DATA OPEN BLOK';
+        const readyStatusTotal = readyStatusDetail.reduce((sum, item) => sum + item.total, 0);
+        state.stockBlocks = {};
+
+        document.getElementById('app-content').innerHTML = `
+          <div class="hero-metrics">
+            ${heroMetric('Total Unit Proyek', totalUnits, 'homes')}
+            ${heroMetric('Unit Belum Terjual', stockUnits, 'open-home')}
+            ${heroMetric('Unit Ready 100% Belum Terjual', officialReadyTotal, 'building-ready')}
+          </div>
+          <div class="recap-grid">
+            ${stockDetailPanel(stockDetail, stockUnits, {
+              keyPrefix: 'stock',
+              showReadyMeta: false
+            })}
+            ${stockDetailPanel(readyStatusDetail, officialReadyTotal, {
+              keyPrefix: 'ready-status',
+              title: 'Detail Unit Ready 100% Belum Terjual',
+              note: `Acuan angka dari rekapitulasi, rincian blok dan nomor unit dari ${readyDetailSource}.`,
+              empty: 'Detail unit ready 100% belum terbaca.',
+              totalLabel: 'unit detail',
+              cardCaption: 'unit ready 100%',
+              footnote: `Acuan resmi REKAPITULASI: ${officialReadyTotal} unit. Detail ${readyDetailSource} terbaca: ${readyStatusTotal} unit.`
+            })}
+          </div>
+        `;
+      }
+
+      function renderOpenBlok() {
+        const allOpenRows = filteredRows()
+          .filter(isRealStockUnit)
+          .filter(row => row._statusGroup !== 'sold')
+          .sort(openRowSort);
+        const unavailableRows = allOpenRows.filter(row => row._statusGroup === 'unavailable');
+        const rows = allOpenRows.filter(row => row._statusGroup !== 'unavailable');
+        const holdRows = rows
+          .filter(row => row._statusGroup === 'hold')
+          .filter(isActiveHoldAttention);
+        const officialTotal = state.masterRecap?.rumah?.belumTerjual || allOpenRows.length;
+        const stats = {
+          total: allOpenRows.length,
+          available: rows.filter(row => row._statusGroup === 'available').length,
+          hold: rows.filter(row => row._statusGroup === 'hold').length,
+          booking: rows.filter(row => row._statusGroup === 'booking').length,
+          process: rows.filter(row => row._statusGroup === 'process').length,
+          unavailable: unavailableRows.length,
+          ready100: rows.filter(isReady100).length
+        };
+
+        document.getElementById('app-content').innerHTML = `
+          ${openStatusSummaryPanel(officialTotal, stats)}
+          ${openActivityTicker(rows)}
+          ${openHoldAttentionPanel(holdRows)}
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Data Open Blok</div>
+                <div class="muted">${rows.length} unit bisa diproses dari ${officialTotal} unit belum terjual.</div>
+              </div>
+              <div class="muted">${stats.ready100} unit ready 100%</div>
+            </div>
+            ${openBlokTableMarkup(rows)}
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Data Blok Belum Bisa Dijual</div>
+                <div class="muted">Unit dipisahkan dari stok siap jual karena belum bisa dipasarkan.</div>
+              </div>
+              <div class="muted">${unavailableRows.length} unit</div>
+            </div>
+            ${openFlatTableMarkup(unavailableRows)}
+          </div>
+        `;
+      }
+
+      function openRunningAlert(rows) {
+        const messages = rows.length
+          ? rows.map(row => {
+              const remaining = row._remainingHoldDays < 0
+                ? `Telat ${Math.abs(row._remainingHoldDays)} hari`
+                : `Sisa ${row._remainingHoldDays} hari`;
+              return `${row._type || '-'} Blok ${row._block || '-'} No ${row._unitNo || '-'} ${row._status || '-'} oleh ${row._sales || '-'} | ${remaining}`;
+            })
+          : ['Tidak ada hold/proses yang masuk prioritas deadline saat ini'];
+        const text = [...messages, ...messages]
+          .map(item => `<span>${escapeHtml(item)}</span>`)
+          .join('<span>-</span>');
+        return `
+          <div class="open-running-alert">
+            <div class="open-alert-label">Prioritas</div>
+            <div class="open-alert-window"><div class="open-alert-track">${text}</div></div>
+          </div>
+        `;
+      }
+
+      function openStatusSummaryPanel(officialTotal, stats) {
+        return `
+          <div class="open-stat-row">
+            ${openStatChip('Total Unit Open Blok', officialTotal, 'Total unit belum terjual dari rekapitulasi yang jadi acuan menu Open Blok.')}
+            ${openStatChip('Siap Jual / Available', stats.available, 'Unit yang belum punya status hold, booking, proses, atau akad. Siap ditawarkan ke konsumen.')}
+            ${openStatChip('Hold', stats.hold, 'Unit yang sedang ditahan sementara untuk konsumen atau sales tertentu.')}
+            ${openStatChip('Booking', stats.booking, 'Unit yang sudah masuk booking tapi belum menjadi akad/terjual.')}
+            ${openStatChip('Proses', stats.process, 'Unit yang sedang proses administrasi, KPR, cash, atau follow-up internal.')}
+            ${openStatChip('Belum Bisa Dijual', stats.unavailable, 'Unit yang dipisahkan dari stok siap jual karena belum bisa dipasarkan.')}
+          </div>
+        `;
+      }
+
+      function openStatChip(label, value, info) {
+        return `
+          <div class="open-stat-chip">
+            <div>
+              <div class="open-stat-value">${value || 0}</div>
+              <div class="open-stat-label">${escapeHtml(label)}</div>
+            </div>
+            <button class="stat-info-btn" type="button" data-info="${escapeHtml(info)}" onclick="showStatInfo(event)" aria-label="Info ${escapeHtml(label)}">i</button>
+          </div>
+        `;
+      }
+
+      function openActivityTicker(rows) {
+        const activities = buildOpenActivities(rows);
+        const text = [...activities, ...activities]
+          .map(item => `<span>${escapeHtml(item)}</span>`)
+          .join('<span class="ticker-dot">&bull;</span>');
+
+        return `
+          <div class="dashboard-ticker open-activity-card" aria-label="Aktivitas Open Blok">
+            <div class="ticker-label">Aktivitas Open Blok</div>
+            <div class="ticker-window"><div class="ticker-track">${text}</div></div>
+          </div>
+        `;
+      }
+
+      function buildOpenActivities(rows) {
+        const items = [];
+        rows
+          .filter(row => ['hold', 'process'].includes(row._statusGroup))
+          .slice(0, 10)
+          .forEach(row => items.push(`${unitCode(row)} masuk ${statusActivityLabel(row)} oleh ${row._sales || 'HGR'}`));
+
+        return items.length
+          ? items
+          : ['Belum ada data hold atau proses yang perlu dipantau saat ini'];
+      }
+
+      function statusActivityLabel(row) {
+        if (row._statusGroup === 'process') return 'Proses';
+        if (row._statusGroup === 'booking') return 'Booking';
+        if (row._statusGroup === 'hold') return 'Hold';
+        return row._status || 'Update';
+      }
+
+      function openHoldAttentionPanel(rows) {
+        return `
+          <div class="panel attention-panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title attention-title"><span class="attention-dot"></span>Attention: Data Hold</div>
+                <div class="muted">Unit hold yang perlu dipantau agar tidak lewat follow-up.</div>
+              </div>
+              <div class="muted">${rows.length} unit hold</div>
+            </div>
+            ${rows.length ? `
+              <div class="hold-attention-list">
+                ${rows.map(row => {
+                  const deadline = holdDeadlineText(row);
+                  const tone = holdAttentionTone(row);
+                  return `
+                    <div class="hold-attention-item ${tone}">
+                      <div>
+                        <div class="hold-attention-main">
+                          ${escapeHtml(row._type || '-')}<span class="hold-attention-separator"></span>${escapeHtml(unitCode(row))}
+                        </div>
+                        <div class="hold-attention-meta">
+                          Hold oleh ${escapeHtml(row._sales || '-')} ${row._customer ? `. Konsumen ${escapeHtml(row._customer)}` : ''}
+                        </div>
+                      </div>
+                      <div class="hold-deadline-pill">${escapeHtml(deadline.text)}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : '<div class="empty">Tidak ada unit hold saat ini.</div>'}
+          </div>
+        `;
+      }
+
+      function isActiveHoldAttention(row) {
+        const days = row._remainingHoldDays;
+        if (!Number.isFinite(days)) return true;
+        return days > 0;
+      }
+
+      function holdAttentionTone(row) {
+        const days = row._remainingHoldDays;
+        if (!Number.isFinite(days)) return 'warning';
+        if (days <= 3) return 'danger';
+        if (days <= 5) return 'warning';
+        return '';
+      }
+
+      function unitCode(row) {
+        const block = row._block || '-';
+        const unitNo = row._unitNo || '-';
+        return `${block}-${unitNo}`;
+      }
+
+      function holdDeadlineText(row) {
+        if (row._remainingHoldText) {
+          const days = row._remainingHoldDays;
+          const danger = Number.isFinite(days) ? days <= 1 : false;
+          return { text: row._remainingHoldText, danger };
+        }
+        if (!row._holdDeadline) return { text: 'Deadline belum diisi', danger: false };
+        const days = row._remainingHoldDays;
+        if (!Number.isFinite(days)) return { text: `Deadline ${row._holdDeadline}`, danger: false };
+        if (days < 0) return { text: `Telat ${Math.abs(days)} hari`, danger: true };
+        return { text: `Sisa ${days} hari`, danger: days <= 1 };
+      }
+
+      function miniBreakdown(data, total) {
+        const entries = Object.entries(data || {})
+          .filter(([, value]) => value > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5);
+        if (!entries.length) return '<div class="empty" style="padding:18px 0 0;text-align:left;">Belum ada unit.</div>';
+        const max = Math.max(...entries.map(([, value]) => value), 1);
+        return `
+          <div class="mini-breakdown">
+            ${entries.map(([label, value]) => `
+              <div class="mini-breakdown-row">
+                <div class="mini-breakdown-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+                <div class="mini-breakdown-track"><div class="mini-breakdown-fill" style="width:${(value / max) * 100}%"></div></div>
+                <div class="mini-breakdown-value">${value}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function openDeadlinePanel(rows) {
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Deadline Hold / Proses</div>
+              <div class="muted">${rows.length} prioritas</div>
+            </div>
+            ${rows.length ? `
+              <div class="open-alert-list">
+                ${rows.map(row => `
+                  <div class="open-alert-item ${row._remainingHoldDays <= 1 ? 'danger' : ''}">
+                    <div>
+                      <strong>${escapeHtml(row._type || '-')} ${escapeHtml(row._block || '-')} - ${escapeHtml(row._unitNo || '-')}</strong>
+                      <div class="muted">${escapeHtml(row._status || '-')} oleh ${escapeHtml(row._sales || '-')}</div>
+                    </div>
+                    <strong>${row._remainingHoldDays < 0 ? `Telat ${Math.abs(row._remainingHoldDays)} hari` : `${row._remainingHoldDays} hari`}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<div class="empty">Belum ada deadline hold/proses yang masuk prioritas.</div>'}
+          </div>
+        `;
+      }
+
+      function renderDevelopmentNotice() {
+        const [title, subtitle] = viewMeta[state.view] || viewMeta.dashboard;
+        document.getElementById('app-content').innerHTML = `
+          <div class="dev-locked">
+            <div class="dev-locked-content">
+              <div class="metrics">
+                ${metric('Total Unit', state.masterRecap?.rumah?.totalUnit || state.summary?.totalUnits)}
+                ${metric('Terjual', state.masterRecap?.rumah?.terjual || state.summary?.sold)}
+                ${metric('Belum Terjual', state.masterRecap?.rumah?.belumTerjual || 0)}
+              </div>
+              <div class="grid">
+                ${barPanel(title, state.summary?.typeCounts || {})}
+                ${barPanel('Data Pendukung', state.summary?.blockCounts || {})}
+              </div>
+            </div>
+            <div class="dev-notice">
+              <div class="dev-notice-title">Menu Ini Sedang Dalam Tahap Pengembangan</div>
+              <div class="dev-notice-text">
+                ${escapeHtml(title)} sedang kami siapkan agar data perusahaan tetap rapi, akurat, dan mudah dibaca.
+                Saat ini menu yang sudah aktif adalah Summary Unit, Summary Stock, dan Open Blok.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPlaceholder(view) {
+        const [title, subtitle] = viewMeta[view];
+        const copy = {
+          customers: 'Nanti menu ini bisa baca spreadsheet database konsumen, follow up, booking, dan kontak pembeli.',
+          documents: 'Nanti menu ini bisa tracking SPK, pemberkasan, KPR/cash, akad, dan status administrasi.',
+          construction: 'Nanti menu ini bisa baca spreadsheet teknik untuk progress bangunan, target selesai, dan unit ready.'
+        };
+
+        document.getElementById('app-content').innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${escapeHtml(title)}</div>
+            </div>
+            <div class="empty">
+              <strong>${escapeHtml(subtitle)}</strong><br>
+              ${escapeHtml(copy[view] || 'Menu ini siap disambungkan ke sumber data berikutnya.')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTable(rows) {
+        document.getElementById('app-content').innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${escapeHtml(viewMeta[state.view][0])}</div>
+              <div class="muted">${rows.length} data</div>
+            </div>
+            ${tableMarkup(rows)}
+          </div>
+        `;
+      }
+
+      function renderReport(title, data) {
+        document.getElementById('app-content').innerHTML = `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${escapeHtml(title)}</div>
+              <div class="muted">${Object.keys(data).length} kategori</div>
+            </div>
+            ${barList(data)}
+          </div>
+        `;
+      }
+
+      function metric(label, value) {
+        return `
+          <div class="metric">
+            <div class="metric-label">${label}</div>
+            <div class="metric-value">${value || 0}</div>
+          </div>
+        `;
+      }
+
+      function heroMetric(label, value, icon) {
+        return `
+          <div class="hero-metric">
+            <div class="hero-metric-icon">${metricIcon(icon)}</div>
+            <div>
+              <div class="hero-metric-label">${escapeHtml(label)}</div>
+              <div class="hero-metric-value">${value || 0}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function metricIcon(name) {
+        const icons = {
+          homes: `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 11.5 8.5 7l5.5 4.5"></path>
+              <path d="M5 10.5V20h7v-6h4v6h3v-9.5"></path>
+              <path d="M14 9.5 18 6l3 2.6"></path>
+            </svg>
+          `,
+          'sold-home': `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5"></path>
+              <path d="M6.5 10.5V20h11v-9.5"></path>
+              <path d="M12 20v-5"></path>
+              <path d="M15.5 13.5c0-1.1-.9-1.8-2.2-1.8H12c-1.2 0-2.1-.7-2.1-1.7S10.8 8.3 12 8.3h3"></path>
+              <path d="M12.8 7v6.8"></path>
+            </svg>
+          `,
+          'open-home': `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11.5 12 5l8 6.5"></path>
+              <path d="M6.5 10.5V20h11v-9.5"></path>
+              <path d="M9.5 20v-5h5v5"></path>
+              <path d="M16.5 5.5h3v3"></path>
+            </svg>
+          `,
+          'building-ready': `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 20V8.5L12 5l7 3.5V20"></path>
+              <path d="M9 20v-5h6v5"></path>
+              <path d="M8.5 10.5h.01"></path>
+              <path d="M12 10.5h.01"></path>
+              <path d="M15.5 10.5h.01"></path>
+              <path d="m16 4 1.5 1.5L21 2"></path>
+            </svg>
+          `
+        };
+        return icons[name] || icons.homes;
+      }
+
+      function barPanel(title, data) {
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${escapeHtml(title)}</div>
+            </div>
+            ${barList(data)}
+          </div>
+        `;
+      }
+
+      function barList(data) {
+        const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) return '<div class="empty">Belum ada data.</div>';
+        const max = Math.max(...entries.map(([, value]) => value), 1);
+        return `
+          <div class="bars">
+            ${entries.map(([label, value]) => `
+              <div class="bar-row">
+                <strong title="${escapeHtml(label)}">${escapeHtml(label)}</strong>
+                <div class="bar-track"><div class="bar-fill" style="width: ${(value / max) * 100}%"></div></div>
+                <span>${value}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function simpleTablePanel(title, rows, keys) {
+        if (!rows.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">${escapeHtml(title)}</div></div>
+              <div class="empty">Belum ada data.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">${escapeHtml(title)}</div>
+              <div class="muted">${rows.length} baris</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>${keys.map(key => `<th>${escapeHtml(labelFromKey(key))}</th>`).join('')}</tr>
+                </thead>
+                <tbody>
+                  ${rows.map(row => `
+                    <tr>${keys.map(key => `<td>${escapeHtml(row[key] ?? '-')}</td>`).join('')}</tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function typeBreakdownPanel(rows) {
+        const items = rows
+          .filter(row => row.type && row.type.toLowerCase() !== 'total')
+          .map(row => ({
+            type: row.type,
+            total: row.totalPembangunan || 0
+          }))
+          .sort((a, b) => b.total - a.total);
+
+        const total = rows.find(row => row.type?.toLowerCase() === 'total')?.totalPembangunan
+          || items.reduce((sum, row) => sum + row.total, 0);
+
+        if (!items.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Breakdown Type Unit</div></div>
+              <div class="empty">Belum ada data breakdown type.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Breakdown Type Unit</div>
+                <div class="muted">Acuan total unit dari kolom Y.</div>
+              </div>
+              <div class="muted">${total} unit</div>
+            </div>
+            <div class="bars">
+              ${items.map(row => `
+                <div class="bar-row">
+                  <strong>${escapeHtml(row.type)}</strong>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: ${total ? (row.total / total) * 100 : 0}%"></div>
+                  </div>
+                  <span>${row.total}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function soldBreakdownPanel(rows) {
+        const items = rows
+          .filter(row => row.type && row.type.toLowerCase() !== 'total')
+          .map(row => ({
+            type: row.type,
+            total: row.terjual || 0
+          }))
+          .sort((a, b) => b.total - a.total);
+
+        const total = rows.find(row => row.type?.toLowerCase() === 'total')?.terjual
+          || items.reduce((sum, row) => sum + row.total, 0);
+
+        if (!items.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Breakdown Unit Terjual</div></div>
+              <div class="empty">Belum ada data unit terjual.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Breakdown Unit Terjual</div>
+                <div class="muted">Acuan unit terjual dari kolom Z.</div>
+              </div>
+              <div class="muted">${total} unit</div>
+            </div>
+            <div class="bars">
+              ${items.map(row => `
+                <div class="bar-row">
+                  <strong>${escapeHtml(row.type)}</strong>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: ${total ? (row.total / total) * 100 : 0}%"></div>
+                  </div>
+                  <span>${row.total}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function unsoldBreakdownPanel(rows) {
+        const items = rows
+          .filter(row => row.type && row.type.toLowerCase() !== 'total')
+          .map(row => ({
+            type: row.type,
+            total: row.belumTerjual || 0
+          }))
+          .sort((a, b) => b.total - a.total);
+
+        const total = rows.find(row => row.type?.toLowerCase() === 'total')?.belumTerjual
+          || items.reduce((sum, row) => sum + row.total, 0);
+
+        if (!items.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Breakdown Unit Belum Terjual</div></div>
+              <div class="empty">Belum ada data unit belum terjual.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Breakdown Unit Belum Terjual</div>
+                <div class="muted">Acuan unit belum terjual dari kolom AA.</div>
+              </div>
+              <div class="muted">${total} unit</div>
+            </div>
+            <div class="bars">
+              ${items.map(row => `
+                <div class="bar-row">
+                  <strong>${escapeHtml(row.type)}</strong>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: ${total ? (row.total / total) * 100 : 0}%"></div>
+                  </div>
+                  <span>${row.total}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function stockBreakdownPanel(rows) {
+        const items = rows
+          .filter(row => row.type && row.type.toLowerCase() !== 'total')
+          .map(row => ({
+            type: row.type,
+            total: row.belumTerjual || 0
+          }))
+          .filter(row => row.total > 0)
+          .sort((a, b) => b.total - a.total);
+
+        const total = rows.find(row => row.type?.toLowerCase() === 'total')?.belumTerjual
+          || items.reduce((sum, row) => sum + row.total, 0);
+
+        if (!items.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">Breakdown Stock per Type</div></div>
+              <div class="empty">Belum ada data stock.</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="composition-card">
+            <div class="composition-head">
+              <div>
+                <div class="composition-title">Breakdown Stock per Type</div>
+                <div class="muted">Dari ${total} unit belum terjual, lihat sisa stock berdasarkan type rumah.</div>
+              </div>
+              <div class="muted">${total} unit</div>
+            </div>
+            <div class="type-card-grid">
+              ${items.map(row => `
+                <div class="type-stock-card">
+                  <div class="type-stock-name">${escapeHtml(row.type)}</div>
+                  <div class="type-stock-value">${row.total}</div>
+                  <div class="muted">unit tersedia</div>
+                  <div class="type-stock-bar">
+                    <div class="type-stock-fill" style="width: ${total ? (row.total / total) * 100 : 0}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildOpenBlockStockDetail(extraFilter) {
+        const stockRows = state.rows
+          .filter(row => row._type)
+          .filter(row => isRealStockUnit(row))
+          .filter(row => row._statusGroup !== 'sold')
+          .filter(row => typeof extraFilter === 'function' ? extraFilter(row) : true);
+
+        const grouped = stockRows.reduce((acc, row) => {
+          const type = row._type || 'Belum diisi';
+          const block = row._block || 'Tanpa blok';
+          if (!acc[type]) {
+            acc[type] = {
+              type,
+              total: 0,
+              ready100Total: 0,
+              blocks: {}
+            };
+          }
+
+          acc[type].total += 1;
+          if (isReady100(row)) acc[type].ready100Total += 1;
+          if (!acc[type].blocks[block]) {
+            acc[type].blocks[block] = {
+              block,
+              total: 0,
+              ready100Total: 0,
+              units: [],
+              readyUnits: []
+            };
+          }
+
+          acc[type].blocks[block].total += 1;
+          if (isReady100(row)) acc[type].blocks[block].ready100Total += 1;
+          if (row._unitNo) acc[type].blocks[block].units.push(row._unitNo);
+          if (row._unitNo && isReady100(row)) acc[type].blocks[block].readyUnits.push(row._unitNo);
+          return acc;
+        }, {});
+
+        return Object.values(grouped)
+          .map(item => ({
+            ...item,
+            blocks: Object.values(item.blocks)
+              .map(block => ({
+                ...block,
+                units: [...new Set(block.units)].sort(unitSort),
+                readyUnits: [...new Set(block.readyUnits)].sort(unitSort)
+              }))
+              .sort((a, b) => b.total - a.total || a.block.localeCompare(b.block))
+          }))
+          .sort((a, b) => b.total - a.total);
+      }
+
+      function buildReadyStockDetailFromStatus() {
+        const rows = state.masterRecap?.readyStockDetails || [];
+        const grouped = rows.reduce((acc, row) => {
+          const type = cleanUnitLabel(row.type, 'Belum diisi');
+          const block = cleanUnitLabel(row.block, 'Tanpa blok');
+          const unitNo = cleanUnitLabel(row.unitNo, row.rowNumber ? `Row ${row.rowNumber}` : 'Tanpa nomor');
+
+          if (!acc[type]) {
+            acc[type] = {
+              type,
+              total: 0,
+              ready100Total: 0,
+              blocks: {}
+            };
+          }
+
+          if (!acc[type].blocks[block]) {
+            acc[type].blocks[block] = {
+              block,
+              total: 0,
+              ready100Total: 0,
+              units: [],
+              readyUnits: []
+            };
+          }
+
+          acc[type].total += 1;
+          acc[type].ready100Total += 1;
+          acc[type].blocks[block].total += 1;
+          acc[type].blocks[block].ready100Total += 1;
+          acc[type].blocks[block].units.push(unitNo);
+          acc[type].blocks[block].readyUnits.push(unitNo);
+          return acc;
+        }, {});
+
+        return Object.values(grouped)
+          .map(item => ({
+            ...item,
+            blocks: Object.values(item.blocks)
+              .map(block => ({
+                ...block,
+                units: [...new Set(block.units)].sort(unitSort),
+                readyUnits: [...new Set(block.readyUnits)].sort(unitSort)
+              }))
+              .sort((a, b) => b.total - a.total || a.block.localeCompare(b.block))
+          }))
+          .sort((a, b) => b.total - a.total || a.type.localeCompare(b.type));
+      }
+
+      function getOfficialReadyStockTotal(master) {
+        const totalRow = master?.readyStock?.find(row => String(row.type || '').trim().toLowerCase() === 'total');
+        return master?.rumah?.readyBelumAkad || totalRow?.stock || 0;
+      }
+
+      function cleanUnitLabel(value, fallback) {
+        const text = String(value || '').trim();
+        if (!text) return fallback;
+        const lower = text.toLowerCase();
+        if ([
+          'type unit',
+          'tipe unit',
+          'type rumah',
+          'cluster/type',
+          'blok',
+          'block',
+          'no',
+          'no unit',
+          'nomor unit',
+          'unit'
+        ].includes(lower)) {
+          return fallback;
+        }
+        return text;
+      }
+
+      function isRealStockUnit(row) {
+        const type = String(row._type || '').trim().toLowerCase();
+        const block = String(row._block || '').trim().toLowerCase();
+        const unitNo = String(row._unitNo || '').trim().toLowerCase();
+
+        if (!type || ['type unit', 'tipe unit', 'type rumah', 'cluster/type'].includes(type)) return false;
+        if (['blok', 'block'].includes(block)) return false;
+        if (['no', 'no unit', 'nomor unit', 'unit'].includes(unitNo)) return false;
+        if (type.includes('open blok type')) return false;
+
+        return Boolean(block || unitNo);
+      }
+
+      function stockDetailPanel(items, officialTotal, options = {}) {
+        const title = options.title || 'Stock Detail per Type & Blok';
+        const note = options.note || 'Detail unit dari Update Open Blok Realtime, dikelompokkan dari kolom Type Unit dan Blok.';
+        const empty = options.empty || 'Detail stock dari open blok realtime belum terbaca.';
+        const totalLabel = options.totalLabel || 'unit operasional';
+        const cardCaption = options.cardCaption || 'unit di open blok';
+        const keyPrefix = options.keyPrefix || 'stock';
+        const showReadyMeta = options.showReadyMeta !== false;
+        const operationalTotal = items.reduce((sum, item) => sum + item.total, 0);
+
+        if (!items.length) {
+          return `
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">${escapeHtml(title)}</div></div>
+              <div class="empty">${escapeHtml(empty)}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="composition-card">
+            <div class="composition-head">
+              <div>
+                <div class="composition-title">${escapeHtml(title)}</div>
+                <div class="muted">${escapeHtml(note)}</div>
+              </div>
+              <div class="muted">${operationalTotal} ${escapeHtml(totalLabel)}</div>
+            </div>
+            <div class="type-card-grid">
+              ${items.map(item => `
+                <div class="type-stock-card">
+                  <div class="stock-card-top">
+                    <div class="stock-card-meta">
+                      <div class="type-stock-name">${escapeHtml(item.type)}</div>
+                      <div class="type-stock-value">${item.total}</div>
+                      <div class="muted">${escapeHtml(cardCaption)}</div>
+                      ${showReadyMeta && item.ready100Total ? `<div class="ready-badge">${item.ready100Total} unit ready</div>` : ''}
+                    </div>
+                  </div>
+                  <div class="type-stock-bar">
+                    <div class="type-stock-fill" style="width: ${operationalTotal ? (item.total / operationalTotal) * 100 : 0}%"></div>
+                  </div>
+                  <div class="block-list">
+                    ${item.blocks.map(block => {
+                      const key = stockBlockKey(keyPrefix, item.type, block.block);
+                      state.stockBlocks[key] = { ...block, type: item.type };
+                      return `
+                      <button class="block-summary-chip ${showReadyMeta && block.ready100Total ? 'ready-100' : ''}" data-stock-block="${escapeHtml(key)}">
+                        <span>${escapeHtml(block.block)}</span>
+                        ${block.total} unit${showReadyMeta && block.ready100Total ? ` | ${block.ready100Total} ready` : ''}
+                      </button>
+                    `}).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="panel-footnote">
+              ${escapeHtml(options.footnote || `Acuan resmi Summary Stock: ${officialTotal || 0} unit belum terjual. Detail operasional dari open blok: ${operationalTotal} unit.`)}
+            </div>
+          </div>
+        `;
+      }
+
+      function stockBlockKey(scope, type, block) {
+        return `${scope}::${type}::${block}`;
+      }
+
+      function groupRows(rows, key) {
+        return rows.reduce((acc, row) => {
+          const label = row[key] || 'Belum diisi';
+          acc[label] = (acc[label] || 0) + 1;
+          return acc;
+        }, {});
+      }
+
+      function unitSort(a, b) {
+        const aNumber = parseFloat(String(a).replace(/[^\d.]/g, ''));
+        const bNumber = parseFloat(String(b).replace(/[^\d.]/g, ''));
+        if (Number.isFinite(aNumber) && Number.isFinite(bNumber) && aNumber !== bNumber) {
+          return aNumber - bNumber;
+        }
+        return String(a).localeCompare(String(b));
+      }
+
+      function compositionPanel(rows) {
+        const modes = {
+          total: {
+            label: 'Total Unit',
+            source: 'Kolom Y',
+            key: 'totalPembangunan',
+            note: 'Komposisi keseluruhan unit proyek berdasarkan type.'
+          },
+          sold: {
+            label: 'Terjual',
+            source: 'Kolom Z',
+            key: 'terjual',
+            note: 'Komposisi unit yang sudah terjual berdasarkan type.'
+          },
+          unsold: {
+            label: 'Belum Terjual',
+            source: 'Kolom AA',
+            key: 'belumTerjual',
+            note: 'Komposisi sisa unit yang belum terjual berdasarkan type.'
+          }
+        };
+
+        const active = modes[state.recapMode] || modes.total;
+        const items = rows
+          .filter(row => row.type && row.type.toLowerCase() !== 'total')
+          .map(row => ({
+            type: row.type,
+            total: row[active.key] || 0
+          }))
+          .sort((a, b) => b.total - a.total);
+
+        const total = rows.find(row => row.type?.toLowerCase() === 'total')?.[active.key]
+          || items.reduce((sum, row) => sum + row.total, 0);
+        const aggregate = rows.find(row => row.type?.toLowerCase() === 'total') || {};
+        const totalUnits = aggregate.totalPembangunan || 0;
+        const soldUnits = aggregate.terjual || 0;
+        const unsoldUnits = aggregate.belumTerjual || 0;
+        const soldPercent = totalUnits ? Math.round((soldUnits / totalUnits) * 100) : 0;
+        const soldDeg = totalUnits ? `${(soldUnits / totalUnits) * 360}deg` : '0deg';
+
+        return `
+          <div class="composition-card">
+            <div class="composition-head">
+              <div>
+                <div class="composition-title">Komposisi Unit per Type</div>
+                <div class="muted">Bandingkan total unit, terjual, dan belum terjual dari rekapitulasi.</div>
+              </div>
+              <div class="segmented">
+                <button data-recap-mode="total" class="${state.recapMode === 'total' ? 'active' : ''}">Total</button>
+                <button data-recap-mode="sold" class="${state.recapMode === 'sold' ? 'active' : ''}">Terjual</button>
+                <button data-recap-mode="unsold" class="${state.recapMode === 'unsold' ? 'active' : ''}">Belum Terjual</button>
+              </div>
+            </div>
+            <div class="composition-body">
+              <div class="composition-total">
+                <div class="hero-metric-label">${escapeHtml(active.label)}</div>
+                <div class="composition-number">${total || 0}</div>
+                <div class="composition-note">Acuan ${escapeHtml(active.source)}. ${escapeHtml(active.note)}</div>
+                <div class="sellthrough">
+                  <div class="donut" style="--sold-deg: ${soldDeg}">
+                    <div class="donut-value">${soldPercent}%</div>
+                  </div>
+                  <div>
+                    <div class="hero-metric-label">Sell-through</div>
+                    <div class="legend">
+                      <div class="legend-row">
+                        <div class="legend-left"><span class="legend-dot sold"></span><span>Terjual</span></div>
+                        <strong>${soldUnits}</strong>
+                      </div>
+                      <div class="legend-row">
+                        <div class="legend-left"><span class="legend-dot unsold"></span><span>Belum Terjual</span></div>
+                        <strong>${unsoldUnits}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="composition-bars">
+                ${items.map(row => `
+                  <div class="bar-row">
+                    <strong>${escapeHtml(row.type)}</strong>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: ${total ? (row.total / total) * 100 : 0}%"></div>
+                    </div>
+                    <span>${row.total}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function bindCompositionTabs() {
+        document.querySelectorAll('[data-recap-mode]').forEach(button => {
+          button.addEventListener('click', () => {
+            state.recapMode = button.dataset.recapMode;
+            renderMasterRecap();
+          });
+        });
+      }
+
+      function labelFromKey(key) {
+        const labels = {
+          type: 'Cluster / Type',
+          terbangun: 'Terbangun',
+          belumTerbangun: 'Belum Terbangun',
+          totalPembangunan: 'Total Bangun',
+          terjual: 'Terjual',
+          belumTerjual: 'Belum Terjual',
+          totalPenjualan: 'Total Jual',
+          stock: 'Stock'
+        };
+        return labels[key] || key;
+      }
+
+      function tableMarkup(rows) {
+        if (!rows.length) return '<div class="empty">Data belum ada atau filter terlalu sempit.</div>';
+        return `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Konsumen</th>
+                  <th>Type Unit</th>
+                  <th>Blok</th>
+                  <th>Unit</th>
+                  <th>Status</th>
+                  <th>Sales</th>
+                  <th>Deadline Hold</th>
+                  <th>Luas Tanah</th>
+                  <th>Progress</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row, index) => `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td>${escapeHtml(row._customer || '-')}</td>
+                    <td>${escapeHtml(row._type || '-')}</td>
+                    <td>${escapeHtml(row._block || '-')}</td>
+                    <td>${escapeHtml(row._unitNo || '-')}</td>
+                    <td><span class="badge ${escapeHtml(row._statusGroup)}">${escapeHtml(row._status || '-')}</span></td>
+                    <td>${escapeHtml(row._sales || '-')}</td>
+                    <td>${remainingHoldLabel(row)}</td>
+                    <td>${escapeHtml(row._landArea || '-')}</td>
+                    <td>${escapeHtml(row._buildProgress || '-')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function openBlokTableMarkup(rows, options = {}) {
+        if (!rows.length) return '<div class="empty">Data open blok belum ada atau filter terlalu sempit.</div>';
+        const sectionPrefix = options.sectionPrefix || 'Open Blok Type';
+        const grouped = rows.reduce((acc, row) => {
+          const type = row._type || 'Belum diisi';
+          if (!acc[type]) acc[type] = [];
+          acc[type].push(row);
+          return acc;
+        }, {});
+        return `
+          <div class="table-wrap">
+            <table class="open-table">
+              <tbody>
+                ${Object.entries(grouped).sort(typeGroupSort).map(([type, items]) => `
+                  <tr class="open-section-row"><td colspan="9">${escapeHtml(sectionPrefix)} ${escapeHtml(type)} - ${items.length} Unit</td></tr>
+                  <tr class="open-col-row">
+                    <th>No</th>
+                    <th>Type Unit</th>
+                    <th>Blok</th>
+                    <th>No Unit</th>
+                    <th>Status</th>
+                    <th>Nama Konsumen</th>
+                    <th>Sales</th>
+                    <th>Luas Tanah</th>
+                    <th>Progress</th>
+                  </tr>
+                  ${items.map((row, index) => {
+                    const statusLabel = row._status || 'Available';
+                    return `
+                      <tr class="open-row-${escapeHtml(row._statusGroup)}">
+                        <td>${index + 1}</td>
+                        <td>${escapeHtml(row._type || '-')}</td>
+                        <td>${escapeHtml(row._block || '-')}</td>
+                        <td>${escapeHtml(row._unitNo || '-')}</td>
+                        <td><span class="badge ${escapeHtml(row._statusGroup)}">${escapeHtml(statusLabel)}</span></td>
+                        <td>${escapeHtml(row._customer || '-')}</td>
+                        <td>${escapeHtml(row._sales || '-')}</td>
+                        <td>${escapeHtml(row._landArea || '-')}</td>
+                        <td>${escapeHtml(row._buildProgress || '-')}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function openFlatTableMarkup(rows, options = {}) {
+        if (!rows.length) return `<div class="empty">${escapeHtml(options.empty || 'Belum ada unit yang ditandai belum bisa dijual.')}</div>`;
+        return `
+          <div class="table-wrap">
+            <table class="open-table">
+              <tbody>
+                <tr class="open-col-row">
+                  <th>No</th>
+                  <th>Type Unit</th>
+                  <th>Blok</th>
+                  <th>No Unit</th>
+                  <th>Status</th>
+                  <th>Nama Konsumen</th>
+                  <th>Sales</th>
+                  <th>Luas Tanah</th>
+                  <th>Progress</th>
+                </tr>
+                ${rows.map((row, index) => {
+                  const statusLabel = row._status || 'Belum Bisa Dijual';
+                  return `
+                    <tr class="open-row-${escapeHtml(row._statusGroup)}">
+                      <td>${index + 1}</td>
+                      <td>${escapeHtml(row._type || '-')}</td>
+                      <td>${escapeHtml(row._block || '-')}</td>
+                      <td>${escapeHtml(row._unitNo || '-')}</td>
+                      <td><span class="badge ${escapeHtml(row._statusGroup)}">${escapeHtml(statusLabel)}</span></td>
+                      <td>${escapeHtml(row._customer || '-')}</td>
+                      <td>${escapeHtml(row._sales || '-')}</td>
+                      <td>${escapeHtml(row._landArea || '-')}</td>
+                      <td>${escapeHtml(row._buildProgress || '-')}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function typeGroupSort(a, b) {
+        return typeOrder(a[0]) - typeOrder(b[0])
+          || String(a[0] || '').localeCompare(String(b[0] || ''), 'id-ID', { numeric: true });
+      }
+
+      function typeOrder(type) {
+        const order = ['PLATINUM', 'NEW PLATINUM', 'PRESTIGE', 'SAKURA', 'DIAMOND'];
+        const normalized = String(type || '').toUpperCase().trim();
+        const index = order.indexOf(normalized);
+        return index === -1 ? order.length : index;
+      }
+
+      function openRowSort(a, b) {
+        return typeOrder(a._type) - typeOrder(b._type)
+          || String(a._type || '').localeCompare(String(b._type || ''), 'id-ID', { numeric: true })
+          || String(a._block || '').localeCompare(String(b._block || ''), 'id-ID', { numeric: true })
+          || unitSort(a._unitNo || '', b._unitNo || '');
+      }
+
+      function deadlineLabel(row) {
+        if (!row._holdDeadline) return '-';
+        const days = row._remainingHoldDays;
+        const className = Number.isFinite(days) && days <= 1 ? 'deadline danger' : 'deadline';
+        const suffix = Number.isFinite(days) ? ` (${days} hari)` : '';
+        return `<span class="${className}">${escapeHtml(row._holdDeadline)}${suffix}</span>`;
+      }
+
+      function remainingHoldLabel(row) {
+        if (!row._holdDeadline) return '-';
+        const days = row._remainingHoldDays;
+        if (!Number.isFinite(days)) return '-';
+        const className = days <= 1 ? 'deadline danger' : 'deadline';
+        const text = days < 0 ? `Telat ${Math.abs(days)} hari` : `${days} hari`;
+        return `<span class="${className}">${escapeHtml(text)}</span>`;
+      }
+
+      function isReady100(row) {
+        return String(row._buildProgress || '').replace(/[^\d]/g, '') === '100';
+      }
+
+      function formatDateTime(value) {
+        return new Date(value).toLocaleString('id-ID', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+      }
+
+      function showStatInfo(event) {
+        event.stopPropagation();
+        const button = event.currentTarget;
+        const message = button.dataset.info || '';
+        let popover = document.getElementById('stat-info-popover');
+        if (!popover) {
+          popover = document.createElement('div');
+          popover.id = 'stat-info-popover';
+          popover.className = 'stat-info-popover';
+          document.body.appendChild(popover);
+        }
+
+        const wasOpenForSameButton = popover.classList.contains('show')
+          && popover.dataset.owner === button.getAttribute('aria-label');
+        if (wasOpenForSameButton) {
+          popover.classList.remove('show');
+          popover.dataset.owner = '';
+          return;
+        }
+
+        popover.textContent = message;
+        popover.dataset.owner = button.getAttribute('aria-label') || '';
+
+        const rect = button.getBoundingClientRect();
+        const maxLeft = window.innerWidth - 300;
+        popover.style.left = `${Math.max(12, Math.min(rect.left - 18, maxLeft))}px`;
+        popover.style.top = `${rect.bottom + 10}px`;
+        popover.classList.add('show');
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#039;');
+      }
+
+      initShell();
+      document.addEventListener('click', event => {
+        const popover = document.getElementById('stat-info-popover');
+        if (!popover) return;
+        if (event.target.closest('.stat-info-btn') || event.target.closest('.stat-info-popover')) return;
+        popover.classList.remove('show');
+        popover.dataset.owner = '';
+      });
+      loadData();
+    </script>
+  </body>
+</html>
